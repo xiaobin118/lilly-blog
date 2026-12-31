@@ -10,6 +10,7 @@ test('Ctrl+K searches Chinese article text and opens a result by keyboard', asyn
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/lilly-blog\/post\/rabbitmq\//);
   await expect(page.locator('article h1')).toContainText(/rabbitmq/i);
+  await expect(page.locator('.toc')).toHaveJSProperty('open', true);
 });
 
 test('full-text queries survive reload and combine with category filters', async ({ page }) => {
@@ -34,6 +35,9 @@ test('legacy links, theme, guestbook and narrow screens', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('tags/rabbitmq/');
   await expect(page.locator('#comments')).toBeAttached();
+  await expect(page.locator('.toc')).toHaveJSProperty('open', false);
+  await page.locator('.toc summary').click();
+  await expect(page.locator('.toc-link').first()).toBeVisible();
   await page.locator('#theme-toggle').click();
   await page.locator('.site-nav a[href$="/about/"]').click();
   await expect(page.locator('html')).toHaveClass(/dark/);

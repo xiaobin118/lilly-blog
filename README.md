@@ -15,7 +15,9 @@ flowchart LR
     I --> L[Pagefind 全文索引]
     C --> M[Sitemap 与分享封面]
     I & G & L & M --> N[链接校验与浏览器测试]
-    N --> J[GitHub Pages]
+    N --> O[Lighthouse 移动端检查]
+    O -->|main| J[GitHub Pages]
+    J -->|可选| P[IndexNow 变更通知]
 ```
 
 ## 本地开发
@@ -43,6 +45,23 @@ npm run preview
 PR 和 main 使用同一套检查。运行 `npm run verify` 完成类型检查、构建和站点校验。首次执行端到端测试前运行 `npx playwright install chromium`，随后运行 `npm run test:e2e`。已安装 Edge 的 Windows 用户也可在 PowerShell 中设置 `$env:PW_CHANNEL='msedge'`。
 
 PR 不部署。main 检查通过后，GitHub Actions 将本次测试的构建产物发布到 Pages，再确认首页、Sitemap 和搜索脚本可访问。
+
+### Lighthouse 报告
+
+先运行 `npm run build`，再运行 `npm run audit:site`。首次运行会通过 npx 下载指定版本的 Lighthouse CI。需要安装 Chrome 或将 `CHROME_PATH` 指向兼容的 Chromium 浏览器。报告位于 `.lighthouseci/reports/`，GitHub Actions 将其作为 `lighthouse-reports` 工件保存 7 天。
+
+每次检查首页、文章列表和 RabbitMQ 文章的移动端表现。页面请求失败或缺少标题时检查失败。性能低于 80 分、无障碍或 SEO 低于 90 分时发出警告。单次实验室测量受运行环境影响，适合定位问题，不能代表所有访客的体验。
+
+### 可选的访问统计和收录通知
+
+以下两项默认关闭。在 GitHub 仓库 Settings → Secrets and variables → Actions → Variables 配置，下一次部署生效。
+
+| 仓库变量 | 作用 |
+| --- | --- |
+| `PUBLIC_UMAMI_WEBSITE_ID` | 填写 Umami Cloud 网站 ID。仅正式站点记录页面访问，忽略预览、404、DNT 和 GPC。上报网站 ID、主机名、路径和标题，不附带来源、查询参数或锚点。 |
+| `INDEXNOW_KEY` | 单独生成 8 到 128 位的字母、数字或连字符，例如用 `openssl rand -hex 16`。验证文件会公开在站点目录，不能使用个人令牌或其他服务的密钥。 |
+
+上游 main 推送且部署完成后，IndexNow 任务先读取线上验证文件。内容匹配才提交本次变更涉及的文章、文章配图所属页面、主页、Blog 和 About，重命名时包含旧网址。不会在 PR、手动重新部署或本地构建时自动通知。通知成功只表示服务已接收网址。运行 `node --test scripts/indexnow.test.mjs` 可以离线检查该逻辑。
 
 ## 写作
 

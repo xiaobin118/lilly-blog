@@ -29,8 +29,8 @@ const first = slides[0];
     </svg>
   </a>
   {slides.length > 1 && (
-    <button id="next-art" type="button" data-slides={JSON.stringify(slides)} title="切换背景" aria-label="切换背景">
-      <span aria-hidden="true">↻</span> <small>01 / 0{slides.length}</small>
+    <button id="next-art" type="button" data-slides={JSON.stringify(slides)} title="切换背景">
+      <span class="sr-only">切换背景</span><span aria-hidden="true">↻</span> <small>01 / 0{slides.length}</small>
     </button>
   )}
 </div>

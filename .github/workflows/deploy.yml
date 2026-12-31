@@ -22,14 +22,30 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --replace-registry-host=always
+      - run: node --test scripts/indexnow.test.mjs
       - name: Install fonts for Chinese share cards
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
       - run: npm run verify
         env:
           PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.PUBLIC_GOOGLE_SITE_VERIFICATION }}
           PUBLIC_GISCUS_CATEGORY_ID: ${{ vars.PUBLIC_GISCUS_CATEGORY_ID }}
+          PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID }}
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Audit mobile pages
+        run: npm run audit:site
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/reports/
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Prepare IndexNow verification file
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.INDEXNOW_KEY != ''
+        env:
+          INDEXNOW_KEY: ${{ vars.INDEXNOW_KEY }}
+        run: node scripts/indexnow.mjs --prepare
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
@@ -58,3 +74,24 @@ jobs:
           for path in '' sitemap.xml pagefind/pagefind.js; do
             curl --fail --location --retry 5 --retry-all-errors --max-time 20 --silent --show-error "${SITE%/}/$path" -o /dev/null
           done
+
+  indexnow:
+    needs: deploy
+    if: github.event_name == 'push' && github.repository == 'xiaobin118/lilly-blog' && vars.INDEXNOW_KEY != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Notify IndexNow about changed pages
+        env:
+          BEFORE: ${{ github.event.before }}
+          INDEXNOW_KEY: ${{ vars.INDEXNOW_KEY }}
+        run: |
+          set -eo pipefail
+          git -c core.quotePath=false diff --name-only --no-renames "$BEFORE" "$GITHUB_SHA" | node scripts/indexnow.mjs

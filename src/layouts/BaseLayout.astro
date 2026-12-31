@@ -21,6 +21,7 @@ const page = Astro.props.page ?? (Astro.url.pathname.slice(base.length).split('/
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(base + (post ? `og/${post.slug}.jpg` : 'og-image.webp'), Astro.site).href;
 const verification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
+const analyticsId = import.meta.env.PROD && page !== 'lost' && import.meta.env.PUBLIC_UMAMI_WEBSITE_ID?.trim();
 const descriptions: Record<string, string> = {
   home: 'Lilly 的个人作品集与技术博客，分享开源项目、机器学习、C++ 和艺术。',
   about: '认识 Lilly，浏览开源作品、技术栈、喜爱的音乐与绘画，或在留言板与我交流。',
@@ -76,6 +77,23 @@ const article = post && {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <link rel="alternate" type="application/rss+xml" title="Lilly's Blog" href={`${base}rss.xml`} />
+    {analyticsId && (
+      <script is:inline data-analytics-id={analyticsId} data-origin={Astro.site?.origin}>
+        const { analyticsId: website, origin: siteOrigin } = document.currentScript.dataset;
+        if (location.origin === siteOrigin && navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl) {
+          // One pageview per document. Search filters and GitHub sign-in parameters stay local.
+          const tracker = document.createElement('script');
+          tracker.src = 'https://cloud.umami.is/script.js';
+          tracker.referrerPolicy = 'no-referrer';
+          tracker.dataset.websiteId = website;
+          tracker.dataset.autoTrack = 'false';
+          tracker.onload = () => window.umami?.track({
+            website, hostname: location.hostname, url: location.pathname, title: document.title, referrer: '',
+          });
+          document.head.append(tracker);
+        }
+      </script>
+    )}
     <script is:inline>
       // Apply the saved preference before paint, including restores from the back/forward cache.
       function applyTheme() {
