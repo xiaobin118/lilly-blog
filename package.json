@@ -4,7 +4,10 @@
   "version": "0.0.1",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && pagefind --site dist",
+    "verify": "npm run check && npm run build && node scripts/check-site.mjs",
+    "test:e2e": "playwright test",
+    "audit:site": "npx --yes --package=@lhci/cli@0.15.1 lhci autorun --config=./lighthouserc.cjs",
     "preview": "astro preview",
     "check": "astro check"
   },
@@ -13,13 +16,16 @@
     "@tailwindcss/typography": "^0.5.16",
     "astro": "^5.0.0",
     "katex": "^0.18.4",
-    "minisearch": "^7.2.0",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.0",
+    "@types/node": "^22.20.8",
+    "pagefind": "^1.6.0",
+    "sharp": "^0.34.5",
     "tailwindcss": "^4.3.0",
     "typescript": "^5.8.0"
   }

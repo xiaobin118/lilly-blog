@@ -1,71 +1,29 @@
 ---
 const base = import.meta.env.BASE_URL;
-// On <sm screens the full set overflows the viewport (verified at 375px), so
-// Tags/Notes/GitHub collapse into the search palette (Ctrl+K has them).
-const navItems = [
-  { href: base, label: 'Home' },
-  { href: `${base}archive`, label: 'Archive' },
-  { href: `${base}projects/`, label: 'Projects' },
-  { href: `${base}tags/`, label: 'Tags', hideMobile: true },
-  { href: `${base}notes`, label: 'Notes', hideMobile: true },
-  { href: `${base}about`, label: 'About' },
-  { href: 'https://github.com/xiaobin118', label: 'GitHub', external: true, hideMobile: true },
+const active = Astro.url.pathname.slice(base.length).split('/')[0];
+const links = [
+  { path: '', label: 'Home' },
+  { path: 'blog', label: 'Blog' },
+  { path: 'projects', label: 'Projects' },
+  { path: 'about', label: 'About' },
 ];
-
-const current = Astro.url.pathname.replace(/\/+$/, '');
-const isActive = (href: string) => {
-  const target = href.replace(/\/+$/, '');
-  if (href === base) return current === target;
-  return current === target || current.startsWith(target + '/');
-};
 ---
-<nav class="site-nav fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-bg-light/80 dark:bg-bg-dark/80 border-b border-border-light dark:border-border-dark">
-  <div class="max-w-6xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between">
-    <a href={base} class="font-display text-base sm:text-lg font-bold text-heading-light dark:text-heading-dark">Lilly</a>
-    <div class="flex items-center gap-3 sm:gap-4">
-      {
-        navItems.map((item) => {
-          const active = !item.external && isActive(item.href);
-          const cls = `text-sm transition-colors ${
-            item.hideMobile ? 'hidden sm:inline' : ''
-          } ${
-            active
-              ? 'text-heading-light dark:text-heading-dark font-medium underline decoration-accent-light dark:decoration-accent-dark decoration-2 underline-offset-8'
-              : 'text-text-light dark:text-text-dark hover:text-heading-light dark:hover:text-heading-dark'
-          }`;
-          return item.external ? (
-            <a href={item.href} target="_blank" rel="noopener noreferrer" class={cls}>{item.label}</a>
-          ) : (
-            <a href={item.href} class={cls} aria-current={active ? 'page' : undefined}>{item.label}</a>
-          );
-        })
-      }
-      <button id="cmd-trigger" aria-label="搜索" class="p-2 rounded-full text-text-light dark:text-text-dark hover:bg-card-light dark:hover:bg-card-dark transition-colors cursor-pointer">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
-      </button>
-      <button id="theme-toggle" aria-label="Toggle theme" class="p-2 rounded-full text-text-light dark:text-text-dark hover:bg-card-light dark:hover:bg-card-dark transition-colors cursor-pointer">
-        <span id="theme-icon"></span>
+<nav aria-label="主导航" class="site-nav">
+  <div>
+    <a href={base} class="wordmark">Lilly.</a>
+    <div class="navlinks">
+      {links.map(({ path, label }) => (
+        <a href={path ? `${base}${path}/` : base}
+          aria-current={active === path ? 'page' : active === 'post' && path === 'blog' ? 'location' : undefined}
+          class="nav-link">{label}</a>
+      ))}
+      <a href={`${base}blog/#blog-search`} id="cmd-trigger" aria-haspopup="dialog" aria-label="搜索" title="搜索 (Ctrl+K)" class="p-1 hover:text-heading-light dark:hover:text-heading-dark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
+      </a>
+      <button id="theme-toggle" aria-label="切换主题" class="cursor-pointer p-1 text-lg hover:text-heading-light dark:hover:text-heading-dark">
+        <span aria-hidden="true" class="dark:hidden">☾</span>
+        <span aria-hidden="true" class="hidden dark:inline">☼</span>
       </button>
     </div>
   </div>
 </nav>
-<script>
-  // Event delegation: survives ClientRouter view transitions, which swap the
-  // DOM after the first load and leave direct listeners attached to dead nodes.
-  function syncIcon() {
-    const icon = document.getElementById('theme-icon');
-    if (icon) icon.textContent = document.documentElement.classList.contains('dark') ? '☼' : '☾';
-  }
-  syncIcon();
-  // View transitions swap the navbar DOM, so re-sync the icon to the actual
-  // theme after every page load (the theme class is re-applied by BaseLayout).
-  document.addEventListener('astro:page-load', syncIcon);
-  document.addEventListener('click', (e: Event) => {
-    const target = e.target as Element | null;
-    if (!target?.closest('#theme-toggle')) return;
-    const root = document.documentElement;
-    const dark = root.classList.toggle('dark');
-    localStorage.setItem('theme', dark ? 'dark' : 'light');
-    syncIcon();
-  });
-</script>

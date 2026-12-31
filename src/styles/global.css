@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "katex/dist/katex.min.css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
@@ -20,7 +19,7 @@
     --color-accent-dark: #c084fc;
 
     /* CJK-aware font stacks */
-    --font-sans: "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
     --font-display: "Noto Serif SC", "Songti SC", "STSong", SimSun, Georgia, "Times New Roman", serif;
 
     /* Motion tokens: fast < normal < slow, one easing */
@@ -36,35 +35,39 @@
 }
 
 @layer base {
-    * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
+    :root {
+        --site-heading: var(--color-heading-light);
+        --site-accent: var(--color-accent-light);
+        --site-text: var(--color-text-light);
+        --site-border: var(--color-border-light);
+        --site-card: var(--color-card-light);
+        --site-bg: var(--color-bg-light);
+    }
+    :root.dark {
+        --site-heading: var(--color-heading-dark);
+        --site-accent: var(--color-accent-dark);
+        --site-text: var(--color-text-dark);
+        --site-border: var(--color-border-dark);
+        --site-card: var(--color-card-dark);
+        --site-bg: var(--color-bg-dark);
     }
     body {
         font-family: var(--font-sans);
         -webkit-font-smoothing: antialiased;
-        background-color: var(--color-bg-light);
-        color: var(--color-text-light);
+        background-color: var(--site-bg);
+        color: var(--site-text);
         transition:
             background-color var(--duration-normal) ease,
             color var(--duration-normal) ease;
-    }
-    .dark body {
-        background-color: var(--color-bg-dark);
-        color: var(--color-text-dark);
     }
     /* Editorial display serif for page-level titles (warm paper / Monet mood) */
     h1 {
         font-family: var(--font-display);
     }
-    /* Visible keyboard focus for every interactive element, on-token violet */
+    /* Visible keyboard focus for every interactive element, using the theme accent */
     :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-        outline: 2px solid var(--color-accent-light);
+        outline: 2px solid var(--site-accent);
         outline-offset: 2px;
-    }
-    .dark :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-        outline-color: var(--color-accent-dark);
     }
     @media (prefers-reduced-motion: reduce) {
         body {
@@ -118,86 +121,26 @@
         width: 0.25rem;
         height: 1.25rem;
         border-radius: 9999px;
-        background-color: var(--color-accent-light);
-    }
-    .dark .section-title::before {
-        background-color: var(--color-accent-dark);
+        background-color: var(--site-accent);
     }
 }
 
-/* Project status badges. `.tag` supplies the pill shape; these add the hue.
-   Unlayered on purpose so they win over the utility layer's .tag colors. */
-.tag-done {
-    background-color: rgba(46, 125, 50, 0.14);
-    color: #2e7d32;
-}
-.tag-done:hover {
-    background-color: rgba(46, 125, 50, 0.2);
-}
-.dark .tag-done {
-    background-color: rgba(126, 226, 168, 0.16);
-    color: #7ee2a8;
-}
-.tag-doing {
-    background-color: rgba(168, 81, 15, 0.12);
-    color: var(--color-accent-light);
-}
-.tag-doing:hover {
-    background-color: rgba(168, 81, 15, 0.18);
-}
-.dark .tag-doing {
-    background-color: rgba(192, 132, 252, 0.16);
-    color: var(--color-accent-dark);
-}
-.tag-planned {
-    background-color: rgba(91, 86, 78, 0.1);
-    color: var(--color-text-light);
-}
-.tag-planned:hover {
-    background-color: rgba(91, 86, 78, 0.16);
-}
-.dark .tag-planned {
-    background-color: rgba(156, 163, 175, 0.12);
-    color: var(--color-text-dark);
-}
-
-/* ── Article prose: the same warm ink scale as the rest of the site ──
-   Tailwind Typography ships cool neutral grays (gray-700 / gray-900) for
-   body and headings, which read "blue" next to the warm paper palette. Remap
-   its tokens so an article's text and the cards around it share one scale.
-   These rules are unlayered on purpose: the plugin's own values live in
-   @layer utilities, so unlayered declarations win without !important. */
+/* Unlayered so the site palette overrides Tailwind Typography defaults. */
 .prose {
-    --tw-prose-body: var(--color-text-light);
-    --tw-prose-headings: var(--color-heading-light);
-    --tw-prose-lead: var(--color-text-light);
-    --tw-prose-links: var(--color-accent-light);
-    --tw-prose-bold: var(--color-heading-light);
-    --tw-prose-counters: var(--color-text-light);
-    --tw-prose-bullets: var(--color-accent-light);
-    --tw-prose-hr: var(--color-border-light);
-    --tw-prose-quotes: var(--color-heading-light);
-    --tw-prose-quote-borders: var(--color-accent-light);
-    --tw-prose-captions: var(--color-text-light);
-    --tw-prose-code: var(--color-heading-light);
-    --tw-prose-th-borders: var(--color-border-light);
-    --tw-prose-td-borders: var(--color-border-light);
-}
-.dark .prose {
-    --tw-prose-body: var(--color-text-dark);
-    --tw-prose-headings: var(--color-heading-dark);
-    --tw-prose-lead: var(--color-text-dark);
-    --tw-prose-links: var(--color-accent-dark);
-    --tw-prose-bold: var(--color-heading-dark);
-    --tw-prose-counters: var(--color-text-dark);
-    --tw-prose-bullets: var(--color-accent-dark);
-    --tw-prose-hr: var(--color-border-dark);
-    --tw-prose-quotes: var(--color-heading-dark);
-    --tw-prose-quote-borders: var(--color-accent-dark);
-    --tw-prose-captions: var(--color-text-dark);
-    --tw-prose-code: var(--color-heading-dark);
-    --tw-prose-th-borders: var(--color-border-dark);
-    --tw-prose-td-borders: var(--color-border-dark);
+    --tw-prose-body: var(--site-text);
+    --tw-prose-headings: var(--site-heading);
+    --tw-prose-lead: var(--site-text);
+    --tw-prose-links: var(--site-accent);
+    --tw-prose-bold: var(--site-heading);
+    --tw-prose-counters: var(--site-text);
+    --tw-prose-bullets: var(--site-accent);
+    --tw-prose-hr: var(--site-border);
+    --tw-prose-quotes: var(--site-heading);
+    --tw-prose-quote-borders: var(--site-accent);
+    --tw-prose-captions: var(--site-text);
+    --tw-prose-code: var(--site-heading);
+    --tw-prose-th-borders: var(--site-border);
+    --tw-prose-td-borders: var(--site-border);
 }
 
 /* Inline code. Typography's defaults wrap code in literal backticks
@@ -212,7 +155,7 @@
     border-radius: 0.375rem;
     font-weight: 500;
     background-color: rgba(168, 81, 15, 0.09);
-    color: var(--color-accent-light);
+    color: var(--site-accent);
 }
 .dark .prose :not(pre) > code {
     background-color: rgba(192, 132, 252, 0.14);
@@ -249,8 +192,8 @@
     padding: 0.5rem 0.9rem;
     border-radius: 9999px;
     font-size: 0.875rem;
-    color: var(--color-heading-light);
-    background-color: var(--color-card-light);
+    color: var(--site-heading);
+    background-color: var(--site-card);
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.15);
     transform: translateY(-250%);
     transition: transform var(--duration-fast) var(--ease-out);
@@ -258,37 +201,21 @@
 .skip-link:focus {
     transform: none;
 }
-.dark .skip-link {
-    color: var(--color-heading-dark);
-    background-color: var(--color-card-dark);
-}
 /* <main> receives focus when the skip link is used; no ring needed there. */
 .site-main:focus {
     outline: none;
 }
 
-/* Scroll-reveal animation (driven by IntersectionObserver in BaseLayout) */
 /* TOC active section (set by post page reading script) */
 .toc-link.toc-active {
-    color: var(--color-accent-light);
-}
-.dark .toc-link.toc-active {
-    color: var(--color-accent-dark);
+    color: var(--site-accent);
 }
 
-/* Code block line numbers + copy button (see BaseLayout initCodeBlocks).
-   The button/label live in a .code-block wrapper (sibling of the scrollable
-   <pre>) so they never move when the code scrolls horizontally. */
+/* Keep controls outside the scrolling pre. Allow its margins to collapse. */
 .code-block {
     position: relative;
-    /* Match the rounded surfaces around it (cards 16px, tags pill); the <pre>
-       keeps its own radius so the dark slab does not poke out of the corners.
-       No `overflow: hidden` here on purpose: it would create a block
-       formatting context, stop the <pre>'s 32px margin from collapsing
-       through the wrapper, and push the absolutely positioned "Copy" /
-       language labels 32px above the dark slab (invisible on the card). */
-    border-radius: 0.75rem;
 }
+.code-block,
 pre.astro-code {
     border-radius: 0.75rem;
 }
@@ -299,6 +226,10 @@ pre.astro-code.code-enhanced > code {
 pre.astro-code code {
     counter-reset: ln;
 }
+/* Lift GitHub Dark's muted comments above the code panel background. */
+pre.astro-code span[style*="#6a737d" i] {
+    color: #adb8c2 !important;
+}
 pre.astro-code .line::before {
     counter-increment: ln;
     content: counter(ln);
@@ -307,35 +238,34 @@ pre.astro-code .line::before {
     margin-right: 1.4em;
     padding-right: 0.6em;
     text-align: right;
-    color: rgba(225, 228, 232, 0.35);
+    color: #a4adb7;
     border-right: 1px solid rgba(225, 228, 232, 0.15);
     user-select: none;
 }
-.code-lang {
-    position: absolute;
-    top: 0.5rem;
-    left: 0.75rem;
-    z-index: 10;
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: rgba(225, 228, 232, 0.5);
-    user-select: none;
-}
+.code-lang,
 .code-copy {
     position: absolute;
     top: 0.5rem;
-    right: 0.5rem;
     z-index: 10;
-    padding: 0.2rem 0.55rem;
     font-size: 0.7rem;
+}
+.code-lang {
+    left: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #adb8c2;
+    user-select: none;
+}
+.code-copy {
+    right: 0.5rem;
+    padding: 0.2rem 0.55rem;
     line-height: 1.4;
     border-radius: 0.375rem;
     border: 1px solid rgba(225, 228, 232, 0.25);
     background: rgba(255, 255, 255, 0.08);
     color: #e1e4e8;
     cursor: pointer;
-    opacity: 0.5;
+    opacity: 0.8;
     transition: opacity var(--duration-fast) var(--ease-out);
 }
 .code-block:hover .code-copy,
@@ -350,10 +280,7 @@ pre.astro-code .line::before {
 /* Scrollbars: subtle site-wide + dark-theme match for code blocks */
 * {
     scrollbar-width: thin;
-    scrollbar-color: var(--color-border-light) transparent;
-}
-.dark * {
-    scrollbar-color: var(--color-border-dark) transparent;
+    scrollbar-color: var(--site-border) transparent;
 }
 *::-webkit-scrollbar {
     width: 8px;
@@ -363,27 +290,14 @@ pre.astro-code .line::before {
     background: transparent;
 }
 *::-webkit-scrollbar-thumb {
-    background: var(--color-border-light);
+    background: var(--site-border);
     border-radius: 4px;
 }
 *::-webkit-scrollbar-thumb:hover {
-    background: var(--color-text-light);
-}
-.dark *::-webkit-scrollbar-thumb {
-    background: var(--color-border-dark);
-}
-.dark *::-webkit-scrollbar-thumb:hover {
-    background: var(--color-text-dark);
+    background: var(--site-text);
 }
 pre.astro-code {
     scrollbar-color: rgba(225, 228, 232, 0.3) transparent;
-}
-pre.astro-code::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-}
-pre.astro-code::-webkit-scrollbar-track {
-    background: transparent;
 }
 pre.astro-code::-webkit-scrollbar-thumb {
     background: rgba(225, 228, 232, 0.3);
@@ -393,98 +307,36 @@ pre.astro-code::-webkit-scrollbar-thumb:hover {
     background: rgba(225, 228, 232, 0.5);
 }
 
-/* Content entrance. `[data-reveal]` starts hidden and is revealed either by
-   IntersectionObserver on the first full load (scroll-reveal) or, after
-   in-site navigation, by a phase-delayed materialize (BaseLayout) that starts
-   once the old content has faded out. */
-[data-reveal] {
-    opacity: 0;
-    transform: translateY(6px);
-    transition:
-        opacity 0.3s var(--ease-out),
-        transform 0.3s var(--ease-out);
-}
-[data-reveal].reveal-visible {
-    opacity: 1;
-    transform: none;
+/* No hidden content or scroll observers. Keep text readable during entry. */
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes arrive {
+        from { opacity: .45; translate: 0 8px; }
+    }
+    @keyframes fade-in {
+        from { opacity: 0; }
+    }
+    .cover [data-reveal] > :is(.greeting, h1, .lede, .bio, .interests, .actions) {
+        animation: arrive var(--duration-slow) var(--ease-out) backwards;
+    }
+    .cover [data-reveal] > :nth-child(2) { animation-delay: 45ms; }
+    .cover [data-reveal] > :nth-child(n+3) { animation-delay: 90ms; }
+    .cover [data-reveal] > .actions { animation-delay: 135ms; }
+
+    /* Only smooth local section jumps, never post anchors or search results. */
+    html:has(.cover):not(:has(dialog[open])) { scroll-behavior: smooth; }
+    #cmd-palette[open] { animation: arrive 180ms var(--ease-out); }
+    .image-view[open], dialog[open]::backdrop, #back-top:not([hidden]) {
+        animation: fade-in 180ms ease-out;
+    }
+    #next-art:disabled span[aria-hidden] { animation: turn-art 480ms var(--ease-out); }
+    @keyframes turn-art { from { rotate: -180deg; } }
 }
 
-/* Card hover, declared AFTER the reveal rule above on purpose: both selectors
-   have the same specificity, so the later declaration wins and one transition
-   list must cover the entrance (opacity/transform) *and* every hover change.
-   Two traps this fixes: the reveal rule used to override the component's
-   `transition-[transform,box-shadow]` utility, and Tailwind v4 animates the
-   `translate` property (not `transform`) for `hover:-translate-y-1`. */
 .card {
     transition:
-        opacity 0.3s var(--ease-out),
-        transform 0.3s var(--ease-out),
         translate var(--duration-normal) var(--ease-out),
         box-shadow var(--duration-normal) var(--ease-out),
         background-color var(--duration-normal) var(--ease-out);
-}
-
-/* ── View Transitions: layered motion hierarchy ─────────────────────
-   Only Main content animates; Header/Footer stay put:
-     Header      .site-nav     → app-header     frozen
-     Footer      .site-footer  → site-footer    frozen
-     Main        .site-main    → main-content   old fades out, new materializes
-   The old content leaves first (fast), then the new content materializes
-   piecewise. */
-
-:root {
-    --vt-content-out: 160ms;
-}
-
-.background {
-    view-transition-name: art-bg;
-}
-.site-nav {
-    view-transition-name: app-header;
-}
-.site-footer {
-    view-transition-name: site-footer;
-}
-.site-main {
-    view-transition-name: main-content;
-}
-
-/* Chrome layers (header + footer): identical on every page → frozen. */
-::view-transition-group(app-header),
-::view-transition-group(site-footer) {
-    animation: none !important;
-}
-::view-transition-old(app-header),
-::view-transition-new(app-header),
-::view-transition-old(site-footer),
-::view-transition-new(site-footer) {
-    animation: none !important;
-}
-
-/* Main content: the old snapshot fades out fast; the new snapshot stays empty
-   (content is hidden for the materialize) and the live DOM paints in after —
-   a clean sequence, no "whole block replaced" feel. */
-::view-transition-group(main-content) {
-    animation: none;
-}
-::view-transition-old(main-content) {
-    animation: content-out var(--vt-content-out) cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-::view-transition-new(main-content) {
-    animation: none;
-}
-@keyframes content-out {
-    to {
-        opacity: 0;
-        transform: translateY(-3px);
-    }
-}
-
-/* Root: nothing meaningful left in it (command palette is hidden) → static. */
-::view-transition-group(root),
-::view-transition-old(root),
-::view-transition-new(root) {
-    animation: none;
 }
 
 /* Global reduced-motion fallback: collapse every animation/transition to a
@@ -497,23 +349,5 @@ pre.astro-code::-webkit-scrollbar-thumb:hover {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
-    }
-    [data-reveal] {
-        opacity: 1 !important;
-        transform: none !important;
-    }
-    ::view-transition-group(root),
-    ::view-transition-old(root),
-    ::view-transition-new(root),
-    ::view-transition-group(main-content),
-    ::view-transition-old(main-content),
-    ::view-transition-new(main-content),
-    ::view-transition-group(app-header),
-    ::view-transition-old(app-header),
-    ::view-transition-new(app-header),
-    ::view-transition-group(site-footer),
-    ::view-transition-old(site-footer),
-    ::view-transition-new(site-footer) {
-        animation: none !important;
     }
 }

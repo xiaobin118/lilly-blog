@@ -1,4 +1,6 @@
 ---
+import AlbumShelf from '../components/AlbumShelf.astro';
+import Giscus from '../components/Giscus.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CollapsibleSection from '../components/CollapsibleSection.astro';
 
@@ -9,9 +11,9 @@ const stack = [
   { title: 'Tools', items: ['Git', 'CMake', 'Linux / WSL', 'Neovim', 'PowerShell'] },
 ];
 
-const sections = [
+const [music, art, game] = [
   {
-    id: 'music', icon: '♫', title: 'Music',
+    id: 'music', title: 'Music',
     items: [
       { title: 'Diverse System', detail: '极爱Diverse System，新出的AD PIANOX 高兴了一整天，喜欢日式同人音乐，喜欢听钢琴曲，偶尔听听一些Hardcore' },
       { title: '"Immutable" by Juggernaut', detail: '一首future bass，"生存的证明是沉眠"，万物沉寂沉睡，熬过离别和遗憾。就像寒冬过后冰雪融化，春天悄悄从废墟里冒出来，安静蛰伏只为积蓄力量，整首歌温柔又治愈，满是静待新生的希望' },
@@ -20,7 +22,7 @@ const sections = [
     ],
   },
   {
-    id: 'art', icon: '🎨', title: 'Art',
+    id: 'art', title: 'Art',
     items: [
       { title: '二次元文化', detail: '看看漫画，追追番。极乐幻奇谭，血族Bloodline，一拳超人... 各种类型的漫画都有所涉猎' },
       { title: 'Claude Monet', detail: '极爱印象派，色彩和光影的运用让人沉醉！快看，他的画好像在呼吸！' },
@@ -28,7 +30,7 @@ const sections = [
     ],
   },
   {
-    id: 'game', icon: '🎮', title: 'Game',
+    id: 'game', title: 'Game',
     items: [
       { title: "Girls' Frontline", detail: '从初中开始玩的陈年老游，剧情和设定夯爆了！美术也好看！It is a true masterpiece in waifu game!' },
       { title: '坎公骑冠剑', detail: '剧情也夯，也是希望他能一直更下去吧' },
@@ -38,54 +40,42 @@ const sections = [
 ];
 ---
 <BaseLayout title="About | Lilly's Blog">
-  <div class="page">
-    <section class="card p-6 md:p-8 mb-6" data-reveal>
-      <h1 class="text-3xl font-bold text-heading-light dark:text-heading-dark">Lilly</h1>
-      <p class="mt-2 text-text-light dark:text-text-dark">
-        Hi there, I'm Lilly, a CS undergraduate at HIT. I love to build small tools for me and learn new things by project. The goal of now is to make resume more solid and get a good internship. Gugugaga!
-        I love music and anime — hope you can find something interesting here!
-      </p>
-    </section>
-
-    <section class="card p-6 md:p-8 mb-6" data-reveal>
-      <h2 class="section-title mb-5">Tech Stack</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-        <div class="panel p-4">
-          <h3 class="text-sm font-semibold text-heading-light dark:text-heading-dark mb-2">正在学</h3>
-          <div class="flex flex-wrap gap-2">
-            <span class="tag">Machine Learning</span>
-            <span class="tag">PyTorch</span>
-            <span class="tag">Java / Spring</span>
-            <span class="tag">Computer network</span>
-            <span class="tag">Operation System</span>
-            <span class="tag">NLP</span>
-          </div>
-        </div>
-        <div class="panel p-4">
-          <h3 class="text-sm font-semibold text-heading-light dark:text-heading-dark mb-2">在构建</h3>
-          <ul class="text-sm text-text-light dark:text-text-dark space-y-1 list-none">
-            <li><a class="text-accent-light dark:text-accent-dark hover:underline" href="https://github.com/xiaobin118/HIT_ML_Lab">HIT_ML_Lab</a>机器学习基础实验</li>
-            <li><a class="text-accent-light dark:text-accent-dark hover:underline" href="https://github.com/xiaobin118/windows-which-key">windows-which-key</a>Windows下的Which Key, 用一个软件让你的电脑遥遥领先</li>
-            <li><a class="text-accent-light dark:text-accent-dark hover:underline" href=https://github.com/xiaobin118/lilly-blog">lilly-blog</a>个人博客</li>
-          </ul>
-        </div>
-      </div>
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {
-          stack.map((group) => (
-            <div class="panel p-4">
-              <h3 class="text-sm font-semibold text-heading-light dark:text-heading-dark mb-2">{group.title}</h3>
-              <div class="flex flex-wrap gap-2">
-                {group.items.map((item) => <span class="tag">{item}</span>)}
-              </div>
-            </div>
-          ))
-        }
-      </div>
-    </section>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-      {sections.map((s) => <CollapsibleSection section={s} />)}
+  <section class="cover"><div data-reveal>
+    <h1 class="feature">About me.</h1>
+    <p class="greeting">Hi, I’m Lilly.</p>
+    <p class="bio">I study computer science at HIT. I love building small tools, learning how machines learn, and getting lost in art.</p>
+    <div class="interests">
+      <a href={import.meta.env.BASE_URL + 'projects/'}><i>01</i> Projects <small>GitHub ↘</small></a>
+      <a href="#code"><i>02</i> Code <small>Machine learning &amp; C++</small></a>
+      <a href="#interest-art"><i>03</i> Art <small>Claude Monet &amp; anime</small></a>
+      <a href="#music"><i>04</i> Music <small>Diverse System</small></a>
+      <a href="#guestbook"><i>05</i> Guestbook <small>留言 ↘</small></a>
     </div>
+    <div class="actions"><a href="https://github.com/xiaobin118">GitHub ↗</a></div>
+  </div></section>
+  <div class="paper" id="profile">
+    <section id="code">
+      <h2 class="feature">Code.</h2>
+      <dl>
+        <div class="skill-line"><dt>正在学</dt><dd>Machine Learning · PyTorch · Java / Spring · Computer Networks · Operating Systems · NLP</dd></div>
+        {stack.map(({title,items}) => <div class="skill-line"><dt>{title}</dt><dd>{items.join(' · ')}</dd></div>)}
+      </dl>
+    </section>
+    <CollapsibleSection section={art} />
+    <section id="music">
+      <h2 class="feature">On repeat.</h2>
+      <AlbumShelf />
+    </section>
+    <CollapsibleSection section={music} />
+    <CollapsibleSection section={game} />
+    <Giscus />
   </div>
+
+  <script>
+    import projects from '../projects.json';
+    const id = location.hash.slice(1);
+    if (id === 'projects' || projects.some(({ repo }) => repo.split('/')[1] === id)) {
+      location.replace(import.meta.env.BASE_URL + 'projects/' + (id === 'projects' ? '' : location.hash));
+    }
+  </script>
 </BaseLayout>

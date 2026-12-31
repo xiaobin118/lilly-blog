@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import projectData from '../projects.json';
+const projects: (typeof projectData[number] & { series?: string })[] = projectData;
+
+const showcase = import.meta.env.BASE_URL + 'showcase/';
+---
+<BaseLayout title="Projects | Lilly's Blog">
+  <section id="projects">
+    <div class="paper">
+      <h1 class="feature" data-reveal>Projects.</h1>
+      {projects.map(({ name, repo, intro, summary, preview, caption, series }, i) => (
+        <article id={repo.split('/')[1]} class="project">
+          <span aria-hidden="true">{String(i + 1).padStart(2,'0')}</span>
+          <div>
+            <h2>{name}</h2>
+            <p>{summary}</p>
+            <a class="project-preview" href={showcase + preview + '.webp'} data-preview={caption} aria-label={'放大查看' + caption}>
+              <img src={showcase + preview + '-thumb.webp'} loading="lazy" alt={caption} />
+            </a>
+            <p>{intro}</p>
+            <div class="project-links">
+              <a href={'https://github.com/' + repo} aria-label={name + ' GitHub'}>GitHub ↗</a>
+              {series && <a href={import.meta.env.BASE_URL + 'blog/?series=' + encodeURIComponent(series)}>阅读系列 →</a>}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .project-preview {
+    float:right;
+    width:36%;
+    margin:1rem 0 .5rem 1.25rem;
+    cursor:zoom-in;
+  }
+  .project-preview img {
+    width:100%;
+    box-shadow:0 4px 14px #16283424;
+  }
+  @media (max-width:600px), (900px < width < 1120px) {
+    .project-preview {float:none;display:block;width:100%;margin:1rem 0}
+  }
+</style>

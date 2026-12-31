@@ -1,61 +1,28 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ArticleCard from '../components/ArticleCard.astro';
-import Sidebar from '../components/Sidebar.astro';
-import { getCollection } from 'astro:content';
-import { estimateReadTime } from '../lib/reading';
-
-const posts = (await getCollection('blog'))
-  .filter((p) => p.data.type !== 'note')
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-const tagCount = new Set(posts.flatMap((p) => p.data.tags)).size;
-const avgRead = posts.length
-  ? Math.round(posts.reduce((sum, p) => sum + estimateReadTime(p.body ?? ''), 0) / posts.length)
-  : 0;
+import { getPosts } from '../lib/content';
+import { postUrl } from '../lib/urls';
+const latest = (await getPosts()).slice(0, 5);
+import projects from '../projects.json';
 ---
-<BaseLayout title="Lilly's Blog">
-  <div class="page">
-    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 lg:gap-8 items-start">
-      <div class="min-w-0 flex flex-col gap-8">
-        <section class="card p-6 md:p-8" data-reveal>
-          <h1 class="text-3xl md:text-4xl font-bold text-heading-light dark:text-heading-dark">Hi there, I'm a programmer from HIT.</h1>
-          <p class="mt-3 text-text-light dark:text-text-dark">I love music and anime, hope you can find something interesting here!</p>
-          <div class="flex flex-wrap gap-3 mt-6">
-            <div class="panel flex items-center gap-3 px-4 py-3">
-              <span class="w-9 h-9 shrink-0 rounded-full bg-accent-light/15 dark:bg-accent-dark/15 text-accent-light dark:text-accent-dark flex items-center justify-center text-base">📄</span>
-              <div>
-                <div class="text-lg font-bold text-heading-light dark:text-heading-dark leading-none">{posts.length}</div>
-                <div class="text-xs text-text-light dark:text-text-dark mt-0.5">Articles</div>
-              </div>
-            </div>
-            <div class="panel flex items-center gap-3 px-4 py-3">
-              <span class="w-9 h-9 shrink-0 rounded-full bg-accent-light/15 dark:bg-accent-dark/15 text-accent-light dark:text-accent-dark flex items-center justify-center text-base">🏷️</span>
-              <div>
-                <div class="text-lg font-bold text-heading-light dark:text-heading-dark leading-none">{tagCount}</div>
-                <div class="text-xs text-text-light dark:text-text-dark mt-0.5">Tags</div>
-              </div>
-            </div>
-            <div class="panel flex items-center gap-3 px-4 py-3">
-              <span class="w-9 h-9 shrink-0 rounded-full bg-accent-light/15 dark:bg-accent-dark/15 text-accent-light dark:text-accent-dark flex items-center justify-center text-base">⏱️</span>
-              <div>
-                <div class="text-lg font-bold text-heading-light dark:text-heading-dark leading-none">{avgRead}</div>
-                <div class="text-xs text-text-light dark:text-text-dark mt-0.5">min · Avg. read</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section>
-          <h2 class="section-title mb-5">最新文章</h2>
-          <div id="article-list" class="flex flex-col gap-5" data-search-scope>
-            {posts.map((post, i) => <ArticleCard post={post} delay={Math.min(i * 25, 75)} />)}
-          </div>
-          {posts.length === 0 && <p class="text-text-light dark:text-text-dark">还没有文章。</p>}
-          <p id="search-empty" hidden class="text-sm text-text-light dark:text-text-dark">没有匹配的文章。</p>
-        </section>
-      </div>
-
-      <Sidebar />
+<BaseLayout title="Lilly · Portfolio">
+  <section class="cover">
+    <div data-reveal>
+      <p class="greeting">Hello, I’m</p>
+      <h1 class="display">Lilly.</h1>
+      <p class="lede">Computer Science Student at HIT<br/>Machine learning, code &amp; art.</p>
+      <div class="actions"><a href="#works">Selected works ↓</a><a href="https://github.com/xiaobin118">GitHub ↗</a></div>
     </div>
-  </div>
+    <p class="credit">Claude Monet <i id="art-caption">Bend in the Epte River near Giverny</i></p>
+  </section>
+  <section class="paper" id="works">
+    <h2 class="feature">Selected works.</h2>
+    {projects.slice(0,3).map(({name,summary,repo},i)=>
+      <a class="entry" href={import.meta.env.BASE_URL+'projects/#'+repo.split('/')[1]}><small>0{i+1}</small><div>{name}<p>{summary}</p></div><span>→</span></a>
+    )}
+    <a class="inline-block mt-8" href={import.meta.env.BASE_URL+'projects/'}>全部项目 →</a>
+    <h2 class="feature mt-16">Recent writing.</h2>
+    {latest.map(({slug,data})=><a class="entry" href={postUrl(slug)}><small>{data.date.toISOString().slice(5,10)}</small>{data.title}<span>→</span></a>)}
+    <a class="inline-block mt-8" href={import.meta.env.BASE_URL+'blog/'}>全部文章 →</a>
+  </section>
 </BaseLayout>

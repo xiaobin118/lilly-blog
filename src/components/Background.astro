@@ -1,55 +1,79 @@
 ---
+import { artSrcset } from '../lib/artwork';
+import ImagePreview from './ImagePreview.astro';
 const base = import.meta.env.BASE_URL;
-
-// Match the full-stack blog's per-page background pools.
-const homeImages = [
-  `${base}image/home/153-莫奈- Bend in the Epte River near Giverny.webp`,
-];
-const achieveImages = [
-  `${base}image/achieve/1.webp`,
-];
-
-const aboutImages = [
-  `${base}image/about/Qualia.jpg`,
-];
-
-const notesImages = [
-    `${base}image/notes/普维尔悬崖漫步.webp`,
-];
-
-const tagsImages = [
-    `${base}image/tags/希露菲.webp`,
-]
-
-const projectsImages = [
-  `${base}image/projects/3-莫奈-日出印象.webp`,
-]
-
-// Astro generates trailing-slash URLs (/lilly-blog/archive/), so strip the
-// base and surrounding slashes before matching the page.
-const page = Astro.url.pathname.startsWith(base)
-  ? Astro.url.pathname.slice(base.length)
-  : Astro.url.pathname;
-const clean = page.replace(/^\/+|\/+$/g, '');
-let pool: string[];
-if (clean === 'about') {
-  pool = aboutImages;
-} else if (clean === 'archive') {
-  pool = achieveImages;
-  } else if (clean === 'notes') {
-    pool = notesImages;
-  } else if (clean === 'tags') {
-    pool = tagsImages;
-  } else if (clean === 'projects' || clean.startsWith('projects/')) {
-    pool = projectsImages;
-  } else {
-  pool = homeImages;
-}
-const bg = pool[Math.floor(Math.random() * pool.length)];
+const galleries = {
+  home: [
+    ['home/153-莫奈- Bend in the Epte River near Giverny.webp', 'Bend in the Epte River near Giverny'],
+    ['home/woman_with_a_parasol_-_madame_monet_and_her_son_1983.1.29.webp', 'Woman with a Parasol'],
+    ['notes/350-莫奈-House of Parliament, Sunlight Effect, 1903.webp', 'Houses of Parliament, Sunlight Effect'],
+  ],
+  blog: [['tags/希露菲.webp','希露菲'], ['achieve/1.webp','暮色']],
+  projects: [['projects/3-莫奈-日出印象.webp', 'Claude Monet · 日出·印象']],
+  about: [['about/Qualia.jpg','Qualia']],
+  post: [['notes/普维尔悬崖漫步.webp','Cliff Walk'], ['notes/353-莫奈-Houses of Parliament, Stormy Sky, 1903.webp','Stormy Sky']],
+  lost: [['notes/352-莫奈-Houses of Parliament, Effect of Sunlight in the Fog, 1900-1901.webp','Sunlight in the Fog']],
+};
+const { page } = Astro.props as { page: keyof typeof galleries };
+const slides = galleries[page].map(([file,title]) => ({
+  src: base+'image/'+file, srcset: artSrcset(file), title
+}));
+const first = slides[0];
 ---
-<div class="background pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-  <div class="absolute inset-0 bg-bg-light dark:bg-bg-dark" />
-  <img src={bg} alt="" loading="lazy" fetchpriority="low" class="absolute inset-0 w-full h-full object-cover opacity-60 dark:opacity-25" />
-  {/* Readability scrim: keeps the art visible in light mode but content readable */}
-  <div class="absolute inset-0 bg-gradient-to-b from-bg-light/30 via-bg-light/40 to-bg-light/50 dark:from-bg-dark/45 dark:via-bg-dark/55 dark:to-bg-dark/65" />
+<div class="artwork" aria-hidden="true">
+  <img id="painting" src={first.src} srcset={first.srcset} sizes="100vw" alt="" fetchpriority="high" />
 </div>
+<div class="art-controls">
+  <a id="open-art" href={first.src} data-preview={first.title} aria-label="查看完整背景画" title="查看完整背景画">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>
+    </svg>
+  </a>
+  {slides.length > 1 && (
+    <button id="next-art" type="button" data-slides={JSON.stringify(slides)} title="切换背景">
+      <span class="sr-only">切换背景</span><span aria-hidden="true">↻</span> <small>01 / 0{slides.length}</small>
+    </button>
+  )}
+</div>
+<ImagePreview />
+<script>
+  const control = document.querySelector<HTMLButtonElement>('#next-art');
+  if (control) {
+    const slides: {src:string;srcset?:string;title:string}[] = JSON.parse(control.dataset.slides!);
+    const open = document.querySelector<HTMLAnchorElement>('#open-art')!;
+    const caption = document.querySelector('#art-caption');
+    let index = 0;
+    control.onclick = async () => {
+      if (control.disabled) return;
+      control.disabled = true;
+      const next = (index + 1) % slides.length;
+      const slide = slides[next];
+      const previous = document.querySelector<HTMLImageElement>('#painting')!;
+      const image = new Image();
+      image.alt = '';
+      image.sizes = '100vw';
+      if (slide.srcset) image.srcset = slide.srcset;
+      image.src = slide.src;
+      try {
+        await image.decode();
+        control.title = '切换背景';
+        previous.removeAttribute('id');
+        previous.after(image);
+        image.id = 'painting';
+        open.href = slide.src;
+        open.dataset.preview = slide.title;
+        index = next;
+        control.querySelector('small')!.textContent = '0'+(index+1)+' / 0'+slides.length;
+        if (caption) caption.textContent = slide.title;
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          await image.animate([{opacity:0}, {opacity:1}], {duration:480,easing:'ease-out'}).finished;
+        }
+        previous.remove();
+      } catch {
+        control.title = '图片加载失败，点击重试';
+      } finally {
+        control.disabled = false;
+      }
+    };
+  }
+</script>
