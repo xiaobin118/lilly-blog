@@ -1,0 +1,35 @@
+<dialog class="image-view" aria-labelledby="preview-name">
+  <form method="dialog"><button aria-label="关闭预览">×</button></form>
+  <img alt="" />
+  <p id="preview-name"></p>
+</dialog>
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('.image-view')!;
+  document.querySelectorAll<HTMLAnchorElement>('a[data-preview]').forEach(link => {
+    link.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      viewer.classList.toggle('art-view', link.id === 'open-art' || link.classList.contains('view-art'));
+      const image = viewer.querySelector('img')!;
+      image.alt = link.dataset.preview!;
+      image.src = link.href;
+      viewer.querySelector('p')!.textContent = link.dataset.preview!;
+      viewer.showModal();
+    });
+  });
+  viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
+  viewer.addEventListener('close', () => viewer.querySelector('img')!.removeAttribute('src'));
+</script>
+<style>
+  .image-view {margin:auto;color:var(--ink);background:var(--paper);padding:1rem;text-align:center}
+  .image-view::backdrop {background:#091411ce}
+  :global(html:has(.image-view[open])) {overflow:hidden}
+  .image-view.art-view {max-width:none;max-height:none;background:transparent;color:white;padding:0}
+  .art-view::backdrop {background:#080c0efa}
+  .image-view.art-view img {width:100vw;max-width:100vw;height:90svh;max-height:90svh}
+  .image-view.art-view p {font-size:clamp(1rem,3svh,1.5rem);padding:.5rem}
+  .art-view button {color:var(--ink)}
+  .image-view img {max-width:88vw;max-height:76svh;margin:auto;object-fit:contain}
+  .image-view p {font:italic 1.5rem var(--serif);padding-top:.8rem}
+  .image-view button {cursor:pointer;position:absolute;right:.5rem;top:.5rem;font:1.6rem/1 var(--font-sans);width:40px;height:40px;background:var(--paper);border-radius:50%}
+</style>

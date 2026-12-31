@@ -1,25 +1,28 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ArticleCard from '../components/ArticleCard.astro';
 import { getPosts } from '../lib/content';
-
+import { postUrl } from '../lib/urls';
 const latest = (await getPosts()).slice(0, 5);
+import projects from '../projects.json';
 ---
-<BaseLayout title="Lilly's Blog">
-  <div class="page max-w-4xl">
-    <section class="card p-6 md:p-8" data-reveal>
-      <h1 class="text-3xl md:text-4xl font-bold text-heading-light dark:text-heading-dark">Hi there, I'm a programmer from HIT.</h1>
-      <p class="mt-3">I love music and anime, hope you can find something interesting here!</p>
-    </section>
-    <section class="mt-8">
-      <div class="flex items-center justify-between mb-5">
-        <h2 class="section-title">最新文章</h2>
-        <a href={`${import.meta.env.BASE_URL}blog/`} class="text-sm font-medium hover:underline">全部文章 →</a>
-      </div>
-      <div class="flex flex-col gap-5">
-        {latest.map((post) => <ArticleCard post={post} />)}
-      </div>
-      {!latest.length && <p>还没有文章。</p>}
-    </section>
-  </div>
+<BaseLayout title="Lilly · Portfolio">
+  <section class="cover">
+    <div data-reveal>
+      <p class="greeting">Hello, I’m</p>
+      <h1 class="display">Lilly.</h1>
+      <p class="lede">Computer Science Student at HIT<br/>Machine learning, code &amp; art.</p>
+      <div class="actions"><a href="#works">Selected works ↓</a><a href="https://github.com/xiaobin118">GitHub ↗</a></div>
+    </div>
+    <p class="credit">Claude Monet <i id="art-caption">Bend in the Epte River near Giverny</i></p>
+  </section>
+  <section class="paper" id="works">
+    <h2 class="feature">Selected works.</h2>
+    {projects.slice(0,3).map(({name,summary,repo},i)=>
+      <a class="entry" href={import.meta.env.BASE_URL+'about/#'+repo.split('/')[1]}><small>0{i+1}</small><div>{name}<p>{summary}</p></div><span>→</span></a>
+    )}
+    <a class="inline-block mt-8" href={import.meta.env.BASE_URL+'about/#projects'}>全部项目 →</a>
+    <h2 class="feature mt-16">Recent writing.</h2>
+    {latest.map(({slug,data})=><a class="entry" href={postUrl(slug)}><small>{data.date.toISOString().slice(5,10)}</small>{data.title}<span>→</span></a>)}
+    <a class="inline-block mt-8" href={import.meta.env.BASE_URL+'blog/'}>全部文章 →</a>
+  </section>
 </BaseLayout>

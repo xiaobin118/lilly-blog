@@ -3,14 +3,18 @@ import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import Background from '../components/Background.astro';
 import CommandPalette from '../components/CommandPalette.astro';
+import '../styles/fonts.css';
 import '../styles/global.css';
+import '../styles/gallery.css';
 
 interface Props {
   title: string;
   description?: string;
+  page?: 'lost';
 }
 const { title, description = "Lilly's Blog" } = Astro.props;
 const base = import.meta.env.BASE_URL;
+const page = Astro.props.page ?? (Astro.url.pathname.slice(base.length).split('/')[0] || 'home');
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(`${base}og-image.webp`, Astro.site).href;
 ---
@@ -50,18 +54,28 @@ const ogImage = new URL(`${base}og-image.webp`, Astro.site).href;
       });
     </script>
   </head>
-  <body class="relative">
+  <body data-page={page}>
     <a href="#main" class="skip-link">跳到正文</a>
-    <Background />
+    <Background page={page} />
     <Navbar />
-    <main id="main" tabindex="-1" class="site-main relative z-10 min-h-svh pt-16">
+    <main id="main" tabindex="-1" class="site-main relative z-10 min-h-svh">
       <slot />
     </main>
     <Footer />
+    <a id="back-top" href="#main" aria-label="返回顶部" hidden>↑</a>
     <CommandPalette />
   </body>
 </html>
 <script>
+  const topLink = document.querySelector<HTMLAnchorElement>('#back-top')!;
+  const updateTopLink = () => { topLink.hidden = scrollY < innerHeight * .8; };
+  updateTopLink();
+  window.addEventListener('scroll', updateTopLink, {passive:true});
+  topLink.onclick = event => {
+    event.preventDefault();
+    document.querySelector<HTMLElement>('#main')!.focus({preventScroll:true});
+    window.scrollTo({top:0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  };
   document.getElementById('theme-toggle')?.addEventListener('click', () => {
     const dark = document.documentElement.classList.toggle('dark');
     try {

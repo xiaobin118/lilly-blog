@@ -20,7 +20,7 @@
     --color-accent-dark: #c084fc;
 
     /* CJK-aware font stacks */
-    --font-sans: "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
     --font-display: "Noto Serif SC", "Songti SC", "STSong", SimSun, Georgia, "Times New Roman", serif;
 
     /* Motion tokens: fast < normal < slow, one easing */

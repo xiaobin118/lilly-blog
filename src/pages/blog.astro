@@ -10,18 +10,14 @@ const series = [...new Set(posts.flatMap(({ data }) => data.series ? [data.serie
 const field = 'panel min-w-0 px-4 py-2.5 text-sm text-heading-light dark:text-heading-dark';
 ---
 <BaseLayout title="Blog | Lilly's Blog">
-  <div class="page max-w-4xl">
-    <section class="card p-5 sm:p-8">
-      <div class="flex items-baseline justify-between mb-6">
-        <h1 class="text-3xl font-bold text-heading-light dark:text-heading-dark">Blog</h1>
-        <span id="post-count" class="text-sm" aria-live="polite">{posts.length} 篇文章</span>
-      </div>
+  <div class="writing">
+    <section>
+      <h1 class="feature">Writing.</h1>
       <form id="filters" role="search" method="get" class="flex flex-wrap gap-2">
         <input id="blog-search" name="q" type="search" aria-label="搜索文章" placeholder="搜索标题、摘要、分类或系列" class:list={[field, 'flex-auto w-full md:w-auto scroll-mt-24']} />
-        <select id="category" name="category" aria-label="分类" class:list={[field, 'flex-auto md:flex-none']}>
-          <option value="">全部分类</option>
-          {categories.map((key) => <option value={key}>{categoryNames[key] ?? key}</option>)}
-        </select>
+        <div class="categories">
+          {['', ...categories].map((key) => <label><input class="sr-only" type="radio" name="category" value={key} checked={!key} /><span>{key ? categoryNames[key] ?? key : 'All'}</span></label>)}
+        </div>
         {series.length > 0 && (
           <select id="series" name="series" aria-label="系列" class:list={[field, 'flex-auto md:flex-none']}>
             <option value="">全部系列</option>
@@ -30,6 +26,7 @@ const field = 'panel min-w-0 px-4 py-2.5 text-sm text-heading-light dark:text-he
         )}
         <button type="reset" class="px-2 text-sm cursor-pointer hover:underline">重置</button>
       </form>
+      <span id="post-count" class="sr-only" aria-live="polite"></span>
       <p id="search-empty" class="mt-8" hidden={posts.length > 0}>没有匹配的文章。</p>
       {years.map((year) => (
         <section class="mt-8" data-year>
@@ -40,7 +37,7 @@ const field = 'panel min-w-0 px-4 py-2.5 text-sm text-heading-light dark:text-he
                 <a class="flex items-baseline gap-3 sm:gap-5 py-3.5 group" href={postUrl(slug)}>
                   <time class="text-sm tabular-nums shrink-0" datetime={data.date.toISOString()}>{data.date.toISOString().slice(5, 10)}</time>
                   <span class="flex-1 font-medium text-heading-light dark:text-heading-dark group-hover:text-accent-light dark:group-hover:text-accent-dark">{data.title}</span>
-                  <span class="hidden sm:inline text-xs shrink-0">{categoryNames[category] ?? category}</span>
+                  <span class="hidden sm:inline text-xs shrink-0">→</span>
                 </a>
               </li>
             ))}
@@ -55,6 +52,10 @@ const field = 'panel min-w-0 px-4 py-2.5 text-sm text-heading-light dark:text-he
   const fields = form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select');
   const params = new URLSearchParams(location.search);
   for (const field of fields) {
+    if (field instanceof HTMLInputElement && field.type === 'radio') {
+      field.checked = field.value === (params.get('category') ?? '');
+      continue;
+    }
     field.value = params.get(field.name) ?? '';
     if (field instanceof HTMLSelectElement && field.selectedIndex < 0) field.selectedIndex = 0;
   }
@@ -62,13 +63,14 @@ const field = 'panel min-w-0 px-4 py-2.5 text-sm text-heading-light dark:text-he
   function filter() {
     const query = new URLSearchParams();
     for (const field of fields) {
+      if (field instanceof HTMLInputElement && field.type === 'radio' && !field.checked) continue;
       if (field.value.trim()) query.set(field.name, field.value.trim());
     }
     const words = (query.get('q') ?? '').toLowerCase().split(/\s+/);
     let count = 0;
     document.querySelectorAll<HTMLElement>('[data-post]').forEach((post) => {
       const { category, series, description } = post.dataset;
-      const text = [post.textContent, category, series, description].join(' ').toLowerCase();
+      const text = [post.textContent, category, category === 'cpp' ? 'C++' : '', series, description].join(' ').toLowerCase();
       post.hidden = (query.has('category') && query.get('category') !== category)
         || (query.has('series') && query.get('series') !== series)
         || !words.every((word) => text.includes(word));

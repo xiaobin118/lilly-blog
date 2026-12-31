@@ -7,20 +7,17 @@ const links = [
   { path: 'about', label: 'About' },
 ];
 ---
-<nav aria-label="主导航" class="site-nav fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-bg-light/80 dark:bg-bg-dark/80 border-b border-border-light dark:border-border-dark">
-  <div class="max-w-6xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between">
-    <a href={base} class="font-display text-base sm:text-lg font-bold text-heading-light dark:text-heading-dark">Lilly</a>
-    <div class="flex items-center gap-3 sm:gap-5">
+<nav aria-label="主导航" class="site-nav">
+  <div>
+    <a href={base} class="wordmark">Lilly.</a>
+    <div class="navlinks">
       {links.map(({ path, label }) => (
         <a href={path ? `${base}${path}/` : base}
-          aria-current={active === path ? 'page' : undefined}
+          aria-current={active === path ? 'page' : active === 'post' && path === 'blog' ? 'location' : undefined}
           class:list={['text-sm hover:text-heading-light dark:hover:text-heading-dark transition-colors', {
             'text-heading-light dark:text-heading-dark font-medium underline decoration-accent-light dark:decoration-accent-dark decoration-2 underline-offset-8': (active === 'post' ? 'blog' : active) === path,
           }]}>{label}</a>
       ))}
-      <a href="https://github.com/xiaobin118" aria-label="GitHub" class="hidden sm:block hover:text-heading-light dark:hover:text-heading-dark">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 22v-4c0-1 .2-1.5.6-2C6 15.5 3 14 3 9a7 7 0 0 1 1.5-4 5 5 0 0 1 0-3.5S6 1 9 3a13 13 0 0 1 6 0c3-2 4.5-1.5 4.5-1.5a5 5 0 0 1 0 3.5A7 7 0 0 1 21 9c0 5-3 6.5-6.6 7 .4.5.6 1 .6 2v4M9 19c-5 2-5-2-7-2"/></svg>
-      </a>
       <a href={`${base}blog/#blog-search`} id="cmd-trigger" aria-haspopup="dialog" aria-label="搜索" title="搜索 (Ctrl+K)" class="p-1 hover:text-heading-light dark:hover:text-heading-dark">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
       </a>

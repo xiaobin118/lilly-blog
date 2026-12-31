@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Cross-Harness Memory Manager",
+    "repo": "xiaobin118/cross-harness-memory-manager",
+    "summary": "让 DeepSeek Harness、Claude Code 和 Codex 共享项目记忆。",
+    "intro": "在一个工具里记下发布步骤，换到另一个工具也能接着用。CHM 把记忆保存在本机，支持按项目检索、核对来源、预览回写和撤销。",
+    "preview": "chm",
+    "caption": "CHM 的项目记忆阅读页"
+  },
+  {
+    "name": "Teacher",
+    "repo": "xiaobin118/Teacher",
+    "summary": "把本地知识库变成可以接着学的互动课程。",
+    "intro": "在本机整理讲义、笔记和知识图谱，在 Codex 里说出学习目标。Teacher 根据你的偏好安排讲解和练习，记录进度，并提醒你复习薄弱点。",
+    "preview": "teacher",
+    "caption": "Teacher 的波形互动课"
+  },
+  {
+    "name": "Windows Which-Key",
+    "repo": "xiaobin118/windows-which-key",
+    "summary": "按住修饰键，查看当前应用的快捷键。",
+    "intro": "切换窗口时，提示会跟着应用变化，同时保留 Windows 全局快捷键。你还可以用 TOML 文件添加自己的快捷键说明，原有按键操作不受影响。",
+    "preview": "which-key",
+    "caption": "Windows Which-Key 的快捷键提示面板"
+  }
+]
