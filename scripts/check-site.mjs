@@ -26,7 +26,7 @@ for (const file of files(source).filter(name => /\.md$/i.test(name))) {
   posts.push(`post/${slug}/`);
 }
 assert(posts.length, 'No posts found');
-const pages = ['', 'about/', 'blog/', ...posts];
+const pages = ['', 'about/', 'projects/', 'blog/', ...posts];
 const index = JSON.parse(output('pagefind/pagefind-entry.json'));
 assert.equal(index.languages['zh-cn']?.page_count, posts.length, 'Search index must cover all articles');
 const urls = routes => routes.map(path => base.href + path).sort();

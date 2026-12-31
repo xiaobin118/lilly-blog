@@ -10,7 +10,7 @@ flowchart LR
     C --> E[Blog 年份归档与筛选]
     C --> F[文章详情]
     C --> G[RSS]
-    K[projects.json] --> D & H[About 作品展示]
+    K[projects.json] --> D & H[Projects 作品展示]
     D & E & F & H --> I[静态 HTML]
     I --> L[Pagefind 全文索引]
     C --> M[Sitemap 与分享封面]
@@ -61,7 +61,7 @@ PR 不部署。main 检查通过后，GitHub Actions 将本次测试的构建产
 | `PUBLIC_UMAMI_WEBSITE_ID` | 填写 Umami Cloud 网站 ID。仅正式站点记录页面访问，忽略预览、404、DNT 和 GPC。上报网站 ID、主机名、路径和标题，不附带来源、查询参数或锚点。 |
 | `INDEXNOW_KEY` | 单独生成 8 到 128 位的字母、数字或连字符，例如用 `openssl rand -hex 16`。验证文件会公开在站点目录，不能使用个人令牌或其他服务的密钥。 |
 
-上游 main 推送且部署完成后，IndexNow 任务先读取线上验证文件。内容匹配才提交本次变更涉及的文章、文章配图所属页面、主页、Blog 和 About，重命名时包含旧网址。不会在 PR、手动重新部署或本地构建时自动通知。通知成功只表示服务已接收网址。运行 `node --test scripts/indexnow.test.mjs` 可以离线检查该逻辑。
+上游 main 推送且部署完成后，IndexNow 任务先读取线上验证文件。内容匹配才提交本次变更涉及的文章、文章配图所属页面、主页、Blog、Projects 和 About，重命名时包含旧网址。不会在 PR、手动重新部署或本地构建时自动通知。通知成功只表示服务已接收网址。运行 `node --test scripts/indexnow.test.mjs` 可以离线检查该逻辑。
 
 ## 写作
 
@@ -91,7 +91,7 @@ date: 2026-12-31
 
 ## 维护精选项目
 
-编辑 `src/projects.json`。首页展示数组前 3 项，About 的 Projects 区域展示全部。每个项目填写名称 `name`、GitHub 路径 `repo`（如 `xiaobin118/lilly-blog`）、一句话摘要 `summary`、详细介绍 `intro`、预览图文件名前缀 `preview` 和图片说明 `caption`。可选的 `series` 需要与文章的系列名一致。修改后重新构建即可。
+编辑 `src/projects.json`。首页展示数组前 3 项，独立的 Projects 页面展示全部。每个项目填写名称 `name`、GitHub 路径 `repo`（如 `xiaobin118/lilly-blog`）、一句话摘要 `summary`、详细介绍 `intro`、预览图文件名前缀 `preview` 和图片说明 `caption`。可选的 `series` 需要与文章的系列名一致。修改后重新构建即可。
 
 项目预览来自各自仓库的演示素材，保存在 `public/showcase/`。列表使用缩略图，打开预览时再加载大图。
 

@@ -14,7 +14,8 @@ function changedUrls(files) {
     if (file === 'src/pages/index.astro') paths.add('');
     if (file === 'src/pages/blog.astro') paths.add('blog/');
     if (file === 'src/pages/about.astro') paths.add('about/');
-    if (file === 'src/projects.json') paths.add('').add('about/');
+    if (file === 'src/pages/projects.astro') paths.add('projects/');
+    if (file === 'src/projects.json') paths.add('').add('projects/').add('about/');
   }
   return Array.from(paths, path => new URL(path, site).href);
 }

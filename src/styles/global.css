@@ -307,14 +307,29 @@ pre.astro-code::-webkit-scrollbar-thumb:hover {
     background: rgba(225, 228, 232, 0.5);
 }
 
-/* Content stays visible without JavaScript. */
+/* No hidden content or scroll observers. Keep text readable during entry. */
 @media (prefers-reduced-motion: no-preference) {
-    [data-reveal] {
-        animation: reveal 0.3s var(--ease-out);
+    @keyframes arrive {
+        from { opacity: .45; translate: 0 8px; }
     }
-    @keyframes reveal {
-        from { opacity: 0; transform: translateY(6px); }
+    @keyframes fade-in {
+        from { opacity: 0; }
     }
+    .cover [data-reveal] > :is(.greeting, h1, .lede, .bio, .interests, .actions) {
+        animation: arrive var(--duration-slow) var(--ease-out) backwards;
+    }
+    .cover [data-reveal] > :nth-child(2) { animation-delay: 45ms; }
+    .cover [data-reveal] > :nth-child(n+3) { animation-delay: 90ms; }
+    .cover [data-reveal] > .actions { animation-delay: 135ms; }
+
+    /* Only smooth local section jumps, never post anchors or search results. */
+    html:has(.cover):not(:has(dialog[open])) { scroll-behavior: smooth; }
+    #cmd-palette[open] { animation: arrive 180ms var(--ease-out); }
+    .image-view[open], dialog[open]::backdrop, #back-top:not([hidden]) {
+        animation: fade-in 180ms ease-out;
+    }
+    #next-art:disabled span[aria-hidden] { animation: turn-art 480ms var(--ease-out); }
+    @keyframes turn-art { from { rotate: -180deg; } }
 }
 
 .card {

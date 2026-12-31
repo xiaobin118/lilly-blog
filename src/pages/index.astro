@@ -18,9 +18,9 @@ import projects from '../projects.json';
   <section class="paper" id="works">
     <h2 class="feature">Selected works.</h2>
     {projects.slice(0,3).map(({name,summary,repo},i)=>
-      <a class="entry" href={import.meta.env.BASE_URL+'about/#'+repo.split('/')[1]}><small>0{i+1}</small><div>{name}<p>{summary}</p></div><span>→</span></a>
+      <a class="entry" href={import.meta.env.BASE_URL+'projects/#'+repo.split('/')[1]}><small>0{i+1}</small><div>{name}<p>{summary}</p></div><span>→</span></a>
     )}
-    <a class="inline-block mt-8" href={import.meta.env.BASE_URL+'about/#projects'}>全部项目 →</a>
+    <a class="inline-block mt-8" href={import.meta.env.BASE_URL+'projects/'}>全部项目 →</a>
     <h2 class="feature mt-16">Recent writing.</h2>
     {latest.map(({slug,data})=><a class="entry" href={postUrl(slug)}><small>{data.date.toISOString().slice(5,10)}</small>{data.title}<span>→</span></a>)}
     <a class="inline-block mt-8" href={import.meta.env.BASE_URL+'blog/'}>全部文章 →</a>

@@ -24,7 +24,8 @@ const verification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
 const analyticsId = import.meta.env.PROD && page !== 'lost' && import.meta.env.PUBLIC_UMAMI_WEBSITE_ID?.trim();
 const descriptions: Record<string, string> = {
   home: 'Lilly 的个人作品集与技术博客，分享开源项目、机器学习、C++ 和艺术。',
-  about: '认识 Lilly，浏览开源作品、技术栈、喜爱的音乐与绘画，或在留言板与我交流。',
+  projects: '浏览 Lilly 的 GitHub 开源项目、界面预览和相关文章。',
+  about: '认识 Lilly，了解我的技术栈、喜爱的音乐与绘画，或在留言板与我交流。',
   blog: '按分类、系列或关键词查找 Lilly 的机器学习实验、C++ 笔记和工程实践。',
 };
 const description = Astro.props.description ?? descriptions[page] ?? title;

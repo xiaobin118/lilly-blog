@@ -33,6 +33,6 @@ test('a rename notifies both URLs, deduplicating related pages and images', asyn
   assert.equal(calls[1][0], 'https://api.indexnow.org/indexnow');
   assert.deepEqual(JSON.parse(calls[1][1].body), {
     host: 'xiaobin118.github.io', key, keyLocation,
-    urlList: ['post/example/', '', 'blog/', 'post/next/', 'about/'].map(path => base + path),
+    urlList: ['post/example/', '', 'blog/', 'post/next/', 'projects/', 'about/'].map(path => base + path),
   });
 });

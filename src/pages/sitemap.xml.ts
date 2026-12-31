@@ -6,7 +6,7 @@ import { postUrl } from '../lib/urls';
 export const GET: APIRoute = async ({ site }) => {
   const base = import.meta.env.BASE_URL;
   const posts = await getPosts();
-  const paths = [base, base + 'blog/', base + 'about/', ...posts.map(({ slug }) => postUrl(slug))];
+  const paths = [base, base + 'blog/', base + 'projects/', base + 'about/', ...posts.map(({ slug }) => postUrl(slug))];
   const urls = paths.map(path => `  <url><loc>${new URL(path, site).href}</loc></url>`);
   return new Response([
     '<?xml version="1.0" encoding="UTF-8"?>',

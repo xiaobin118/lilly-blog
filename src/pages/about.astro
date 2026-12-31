@@ -1,16 +1,9 @@
 ---
-import { artSrcset } from '../lib/artwork';
-import projectData from '../projects.json';
-const projects: (typeof projectData[number] & { series?: string })[] = projectData;
-
 import AlbumShelf from '../components/AlbumShelf.astro';
 import Giscus from '../components/Giscus.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CollapsibleSection from '../components/CollapsibleSection.astro';
 
-const painting = 'projects/3-莫奈-日出印象.webp';
-const projectArt = import.meta.env.BASE_URL + 'image/' + painting;
-const showcase = import.meta.env.BASE_URL + 'showcase/';
 const stack = [
   { title: 'Languages', items: ['C++', 'C', 'Python', 'TypeScript', 'Java', 'SQL'] },
   { title: 'ML / Data', items: ['NumPy', 'PyTorch', 'Matplotlib', 'pandas'] },
@@ -52,7 +45,7 @@ const [music, art, game] = [
     <p class="greeting">Hi, I’m Lilly.</p>
     <p class="bio">I study computer science at HIT. I love building small tools, learning how machines learn, and getting lost in art.</p>
     <div class="interests">
-      <a href="#projects"><i>01</i> Projects <small>GitHub ↘</small></a>
+      <a href={import.meta.env.BASE_URL + 'projects/'}><i>01</i> Projects <small>GitHub ↘</small></a>
       <a href="#code"><i>02</i> Code <small>Machine learning &amp; C++</small></a>
       <a href="#interest-art"><i>03</i> Art <small>Claude Monet &amp; anime</small></a>
       <a href="#music"><i>04</i> Music <small>Diverse System</small></a>
@@ -60,30 +53,6 @@ const [music, art, game] = [
     </div>
     <div class="actions"><a href="https://github.com/xiaobin118">GitHub ↗</a></div>
   </div></section>
-  <section id="projects">
-    <img class="project-art" src={projectArt} srcset={artSrcset(painting)} sizes="100vw" loading="lazy" alt="" />
-    <a class="view-art" href={projectArt} data-preview="Claude Monet · 日出·印象">查看原图 ⤢</a>
-    <div class="paper">
-      <h2 class="feature">Projects.</h2>
-      {projects.map(({ name, repo, intro, summary, preview, caption, series }, i) => (
-        <article id={repo.split('/')[1]} class="project">
-          <span aria-hidden="true">{String(i + 1).padStart(2,'0')}</span>
-          <div>
-            <h3>{name}</h3>
-            <p>{summary}</p>
-            <a class="project-preview" href={showcase + preview + '.webp'} data-preview={caption} aria-label={'放大查看' + caption}>
-              <img src={showcase + preview + '-thumb.webp'} loading="lazy" alt={caption} />
-            </a>
-            <p>{intro}</p>
-            <div class="project-links">
-              <a href={'https://github.com/' + repo} aria-label={name + ' GitHub'}>GitHub ↗</a>
-              {series && <a href={import.meta.env.BASE_URL + 'blog/?series=' + encodeURIComponent(series)}>阅读系列 →</a>}
-            </div>
-          </div>
-        </article>
-      ))}
-    </div>
-  </section>
   <div class="paper" id="profile">
     <section id="code">
       <h2 class="feature">Code.</h2>
@@ -102,23 +71,11 @@ const [music, art, game] = [
     <Giscus />
   </div>
 
+  <script>
+    import projects from '../projects.json';
+    const id = location.hash.slice(1);
+    if (id === 'projects' || projects.some(({ repo }) => repo.split('/')[1] === id)) {
+      location.replace(import.meta.env.BASE_URL + 'projects/' + (id === 'projects' ? '' : location.hash));
+    }
+  </script>
 </BaseLayout>
-<style>
-  .project-preview {
-    float:right;
-    width:36%;
-    margin:1rem 0 .5rem 1.25rem;
-    cursor:zoom-in;
-  }
-  .project-preview img {
-    width:100%;
-    box-shadow:0 4px 14px #16283424;
-    transition:transform .25s;
-  }
-  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
-    .project-preview:hover img {transform:translateY(-3px)}
-  }
-  @media (max-width:600px), (900px < width < 1120px) {
-    .project-preview {float:none;display:block;width:100%;margin:1rem 0}
-  }
-</style>

@@ -2,7 +2,6 @@
   "archive": "blog/",
   "notes": "blog/",
   "tags": "blog/",
-  "projects": "blog/?series=HIT%20ML%20Lab",
   "projects/cnn": "post/cnn/",
   "projects/generative-models": "post/generative-models/",
   "projects/hit-ml-lab": "post/hit-ml-lab/",

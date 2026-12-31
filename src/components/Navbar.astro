@@ -4,6 +4,7 @@ const active = Astro.url.pathname.slice(base.length).split('/')[0];
 const links = [
   { path: '', label: 'Home' },
   { path: 'blog', label: 'Blog' },
+  { path: 'projects', label: 'Projects' },
   { path: 'about', label: 'About' },
 ];
 ---
@@ -14,9 +15,7 @@ const links = [
       {links.map(({ path, label }) => (
         <a href={path ? `${base}${path}/` : base}
           aria-current={active === path ? 'page' : active === 'post' && path === 'blog' ? 'location' : undefined}
-          class:list={['text-sm hover:text-heading-light dark:hover:text-heading-dark transition-colors', {
-            'text-heading-light dark:text-heading-dark font-medium underline decoration-accent-light dark:decoration-accent-dark decoration-2 underline-offset-8': (active === 'post' ? 'blog' : active) === path,
-          }]}>{label}</a>
+          class="nav-link">{label}</a>
       ))}
       <a href={`${base}blog/#blog-search`} id="cmd-trigger" aria-haspopup="dialog" aria-label="搜索" title="搜索 (Ctrl+K)" class="p-1 hover:text-heading-light dark:hover:text-heading-dark">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>

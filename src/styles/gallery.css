@@ -60,7 +60,7 @@ body {
 .site-nav { position:absolute; z-index:30; width:100%; padding:1.65rem var(--margin); color:var(--ink) }
 .site-nav>div,.navlinks,.actions,.entry,.interests a { display:flex; align-items:center; justify-content:space-between }
 .site-nav a,.site-nav button { color:inherit; text-decoration-color:currentColor; text-decoration-thickness:1px; text-underline-offset:9px }
-.site-nav a:hover,.actions a:hover,.entry:hover,.interests a:hover { text-decoration:underline; text-underline-offset:6px }
+.wordmark:hover,.actions a:hover,.entry:hover,.interests a:hover { text-decoration:underline; text-underline-offset:6px }
 .navlinks { gap:clamp(18px,2.4vw,46px) }
 .navlinks a { font-size:1.05rem }
 .navlinks button {font-size:1.6rem}
@@ -91,7 +91,16 @@ body {
 .writing time {font:1rem var(--font-sans);min-width:4rem}
 .categories {display:flex;gap:1.6rem;flex-wrap:wrap;order:-1;width:100%;margin-bottom:.8rem}
 .categories label {cursor:pointer}
-.categories input:checked+span,.categories label:hover span {border-bottom:1px solid;padding-bottom:5px}
+.nav-link,.categories label span {position:relative}
+.nav-link[aria-current] {font-weight:500}
+.nav-link::after,.categories label span::after {
+  content:"";position:absolute;inset:auto 0 -.38rem;height:1px;
+  background:currentColor;transform:scaleX(0);transform-origin:left;
+}
+.nav-link:is([aria-current],:hover,:focus-visible)::after,
+.categories input:checked+span::after,.categories label:hover span::after {
+  transform:scaleX(1)
+}
 .categories input:focus-visible+span {outline:2px solid}
 #filters .panel {color:inherit;background:none;border-radius:0;border-bottom:1px solid var(--rule);padding:.5rem 0}
 #filters select option {background:var(--paper)}
@@ -99,24 +108,8 @@ body {
 .bio {font-size:1.2rem;line-height:1.55}
 .interests a {padding:.8rem 0;font-size:1.6rem}
 .interests small {margin-left:auto}
-/* Clip the fixed canvas to this chapter so the About illustration stays intact. */
-#projects {
-  position:relative;
-  isolation:isolate;
-  clip-path:inset(0);
-  min-height:100svh;
-  padding:clamp(2rem,5vw,5rem) 0;
-  margin-bottom:4rem;
-}
-.project-art {
-  position:fixed;
-  inset:0;
-  width:118%; max-width:none; height:100lvh;
-  object-fit:cover;
-  object-position:20% 40%;
-  z-index:-1;
-}
-/* Keep the tint local to the copy, with a soft edge towards the illustration. */
+#projects {padding:7rem 0 3rem}
+[data-page=projects] .artwork img {object-position:20% 40%}
 #projects .paper {
   width:min(53%, 770px);
   margin-left:4vw;
@@ -124,19 +117,10 @@ body {
   background:var(--veil);
   backdrop-filter:blur(4px);
 }
-.view-art {
-  position:absolute;
-  top:2rem;
-  right:3vw;
-  background:var(--wash);
-  padding:.6rem 1rem;
-  font-size:.875rem;
-  border-radius:2rem;
-}
 @media(max-width:900px) {
   #projects {padding:43svh 0 2rem}
   #projects .paper {width:92%;margin:auto}
-  .project-art {width:100%;object-position:63% center}
+  [data-page=projects] .artwork img {object-position:63% center}
 }
 @media(prefers-reduced-transparency:reduce) {
   #projects .paper {background:var(--wash)}
@@ -147,7 +131,7 @@ body {
 #code,.project {scroll-margin-top:2rem}
 .project {display:grid;grid-template-columns:9% minmax(0,1fr);border-top:1px solid var(--rule);padding:1.65rem 0}
 .project>span {font:italic 1.65rem var(--serif)}
-.project h3 {font:clamp(1.7rem,3vw,2.6rem)/1 var(--serif);letter-spacing:-.035em}
+.project h2 {font:clamp(1.7rem,3vw,2.6rem)/1 var(--serif);letter-spacing:-.035em}
 .project p {max-width:46em;line-height:1.8;margin-top:.7rem;text-wrap:pretty}
 .project p+p {margin-top:.25rem;font-size:.95rem}
 .project-links {display:flex;gap:1.8rem;margin-top:1rem;font-size:.96rem}
@@ -236,14 +220,24 @@ body {
 }
 [data-page=post] .prose {line-height:1.9;overflow-wrap:anywhere}
 [data-page=post] article h1 {line-height:1.3;text-wrap:balance}
-@media (hover:hover) and (prefers-reduced-motion:no-preference) {
-  .entry span,.navlinks a,.interests small,#back-top,.art-controls svg {transition:transform .2s ease}
-  .entry:hover span,.interests a:hover small {transform:translateX(5px)}
-  .navlinks a:hover,#back-top:hover {transform:translateY(-2px)}
-  #open-art:hover svg {transform:scale(1.15)}
+@media (prefers-reduced-motion:no-preference) {
+  .nav-link::after,.categories label span::after {
+    transition:transform 200ms var(--ease-out);
+  }
+  .entry span,.writing li a span:last-child,.interests small,
+  #back-top,.art-controls svg,.sleeve,.project-preview img {
+    transition:transform var(--duration-normal) var(--ease-out)
+  }
+  :is(.entry,.interests a,.writing li a):is(:hover,:focus-visible) > :last-child {
+    transform:translateX(5px)
+  }
+  @media (hover:hover) {
+    #back-top:hover,.sleeves a:hover .sleeve,.project-preview:hover img {transform:translateY(-3px)}
+    #open-art:hover svg {transform:scale(1.12)}
+  }
 }
-@media (max-width:360px) {
-  .navlinks {gap:7px}
+@media (max-width:420px) {
+  .navlinks {gap:clamp(4px, 2vw, 8px)}
   .wordmark {font-size:1.55rem}
   .navlinks a {font-size:.8rem}
 }

@@ -54,3 +54,45 @@ test('metadata search still works when the full-text index is unavailable', asyn
   await expect(page.locator('[data-post] a[href$="/post/rabbitmq/"]')).toBeVisible();
   await expect(page.locator('[data-post] a[href$="/post/cnn/"]')).toBeHidden();
 });
+
+test('motion follows system preferences and does not shift navigation', async ({ page }) => {
+  await page.goto('./');
+  const nav = page.locator('.nav-link').nth(1);
+  const search = page.locator('#cmd-palette');
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
+  await page.keyboard.press('Control+k');
+  await expect(search).toHaveCSS('animation-name', 'none');
+  await page.keyboard.press('Escape');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const before = await nav.boundingBox();
+  await nav.hover();
+  await expect.poll(() => nav.evaluate(el => getComputedStyle(el, '::after').transform))
+    .toBe('matrix(1, 0, 0, 1, 0, 0)');
+  expect(await nav.boundingBox()).toEqual(before);
+  await page.keyboard.press('Control+k');
+  await expect(search).toHaveCSS('animation-name', 'arrive');
+  await expect(page.locator('#cmd-input')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await page.locator('#next-art').click();
+  await expect(page.locator('#next-art')).toBeEnabled();
+  await expect(page.locator('.artwork img')).toHaveCount(1);
+  await expect(page.locator('#next-art small')).toHaveText('02 / 03');
+});
+
+test('Projects navigation, preview and legacy About links', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('navigation').getByText('Projects').click();
+  await expect(page.locator('.nav-link[aria-current="page"]')).toHaveText('Projects');
+  await expect(page.locator('h1')).toHaveText('Projects.');
+  await page.locator('.project-preview').first().click();
+  await expect(page.locator('.image-view')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.goto('about/#projects');
+  await expect(page).toHaveURL(/\/projects\/$/);
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('about/#Teacher');
+  await expect(page).toHaveURL(/\/projects\/#Teacher$/);
+  await expect(page.locator('#Teacher')).toBeInViewport();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
