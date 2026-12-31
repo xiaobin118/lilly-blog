@@ -1,0 +1,74 @@
+---
+import { repo, repoId, categoryId } from '../lib/giscus';
+interface Props {
+  post?: { slug: string; category: string };
+}
+const { post } = Astro.props;
+const github = 'https://github.com/' + repo;
+const category = await categoryId;
+const term = post ? 'post/' + post.slug : 'guestbook';
+---
+<section class="discussion" id={post ? 'comments' : 'guestbook'} aria-labelledby="discussion-heading">
+  <header>
+    <h2 class="feature" id="discussion-heading">{post ? 'Discussion.' : 'Guestbook.'}</h2>
+    {post && <a href={`${github}/edit/main/src/content/posts/${post.category}/${post.slug}.md`}>在 GitHub 上编辑 ↗</a>}
+  </header>
+  <p>{post ? '有不同的思路，或是发现了文章里的疏漏？' : '最近在听什么歌、读什么书？欢迎留下几句话。'}</p>
+  {category && (
+    <div class="giscus" id="giscus" data-repo={repo} data-repo-id={repoId} data-term={term} data-category={category}></div>
+  )}
+  <a class="feedback" href={category ? github + '/discussions' : github + '/issues/new?title=' + encodeURIComponent(post ? '文章反馈 · ' + post.slug : '留言')}>
+    {category ? '打开 GitHub Discussions ↗' : '去 GitHub 留言 ↗'}
+  </a>
+</section>
+<script>
+  const host = document.querySelector<HTMLElement>('#giscus');
+  if (host) {
+    const origin = 'https://giscus.app';
+    const theme = () => document.documentElement.classList.contains('dark') ? 'transparent_dark' : 'light';
+    function mount(container: HTMLElement) {
+      const script = document.createElement('script');
+      script.src = origin + '/client.js';
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      Object.assign(script.dataset, {
+        repo: container.dataset.repo, repoId: container.dataset.repoId,
+        categoryId: container.dataset.category, mapping: 'specific',
+        term: container.dataset.term, strict: '1', reactionsEnabled: '1',
+        inputPosition: 'top', lang: 'zh-CN', theme: theme(),
+      });
+      const syncTheme = () => container.querySelector('iframe')?.contentWindow?.postMessage(
+        { giscus: { setConfig: { theme: theme() } } }, origin
+      );
+      script.onload = () => {
+        container.querySelector('iframe')?.addEventListener('load', syncTheme);
+        new MutationObserver(syncTheme).observe(document.documentElement, {
+          attributes: true, attributeFilter: ['class'],
+        });
+      };
+      container.append(script);
+    }
+
+    // Complete OAuth immediately, even if the browser restored the top of the page.
+    if (new URLSearchParams(location.search).has('giscus') || !('IntersectionObserver' in window)) {
+      mount(host);
+    } else {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        mount(host);
+      }, { rootMargin: '450px' });
+      observer.observe(host);
+    }
+  }
+</script>
+<style>
+  .discussion {margin-top:3rem;padding-top:2rem;border-top:1px solid var(--rule);scroll-margin-top:2rem}
+  header {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
+  .discussion h2.feature {margin:0;font-size:clamp(2.8rem,5vw,4.8rem)}
+  p {margin-top:1rem;line-height:1.8}
+  a {font-size:.92rem;text-decoration:underline;text-underline-offset:.3em}
+  .feedback {display:inline-block;margin-top:1.25rem}
+  .giscus {margin-top:1.5rem;min-height:8rem}
+  .giscus :global(iframe) {width:100%;border:0}
+</style>

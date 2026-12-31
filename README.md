@@ -64,3 +64,13 @@ date: 2026-12-31
 - [Windows Which-Key 的快捷键提示面板](https://github.com/xiaobin118/windows-which-key/blob/master/docs/assets/demo.gif)取自演示的第 211 帧。
 
 原画和专辑封面保存在 `public/image/`，轻量预览保存在 `public/preview/`。新增背景时可以只提供原图。需要适配多种屏宽时，在 `src/lib/artwork.ts` 中登记对应的预览图。英文字体和许可证随站点一起托管在 `src/styles/fonts/`。
+
+## 评论与留言板
+
+文章底部的评论和 About 的留言板共用 `Giscus.astro`。每篇文章使用 `post/<slug>` 作为讨论标识，留言板使用 `guestbook`。改标题或调整分类时保留原文件名即可。
+
+1. 在 [仓库设置](https://github.com/xiaobin118/lilly-blog/settings) 开启 Discussions，保留默认的 Announcements 分类。
+2. 为该仓库[安装 Giscus](https://github.com/apps/giscus)。
+3. 合并后运行一次 Deploy to GitHub Pages。构建会查询公开的讨论分类 ID。未配置或查询失败时，页面提供 GitHub Issues 留言入口。
+
+本地预览默认不加载第三方评论。需要联调时，可在本地环境变量中设置 `PUBLIC_GISCUS_CATEGORY_ID`，值取自 [Giscus 配置页](https://giscus.app/zh-CN) 的 `data-category-id`。该值是公开分类 ID，不要填写令牌。本地预览与线上共用讨论，提交评论或表情会公开显示。

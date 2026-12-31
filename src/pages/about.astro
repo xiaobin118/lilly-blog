@@ -4,6 +4,7 @@ import projectData from '../projects.json';
 const projects: (typeof projectData[number] & { series?: string })[] = projectData;
 
 import AlbumShelf from '../components/AlbumShelf.astro';
+import Giscus from '../components/Giscus.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CollapsibleSection from '../components/CollapsibleSection.astro';
 
@@ -55,6 +56,7 @@ const [music, art, game] = [
       <a href="#code"><i>02</i> Code <small>Machine learning &amp; C++</small></a>
       <a href="#interest-art"><i>03</i> Art <small>Claude Monet &amp; anime</small></a>
       <a href="#music"><i>04</i> Music <small>Diverse System</small></a>
+      <a href="#guestbook"><i>05</i> Guestbook <small>留言 ↘</small></a>
     </div>
     <div class="actions"><a href="https://github.com/xiaobin118">GitHub ↗</a></div>
   </div></section>
@@ -97,6 +99,7 @@ const [music, art, game] = [
     </section>
     <CollapsibleSection section={music} />
     <CollapsibleSection section={game} />
+    <Giscus />
   </div>
 
 </BaseLayout>
