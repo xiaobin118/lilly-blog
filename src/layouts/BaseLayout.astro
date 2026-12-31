@@ -54,7 +54,9 @@ const article = post && {
     {page === 'lost' && <meta name="robots" content="noindex" />}
     <meta name="description" content={description} />
     {page !== 'lost' && <link rel="canonical" href={canonical} />}
-    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="icon" type="image/png" sizes="16x16" href={`${base}lilly-16.png`} />
+    <link rel="icon" type="image/png" sizes="32x32" href={`${base}lilly-32.png`} />
+    <link rel="apple-touch-icon" sizes="180x180" href={`${base}lilly-180.png`} />
     <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:locale" content="zh_CN" />
     <meta property="og:site_name" content="Lilly's Blog" />
