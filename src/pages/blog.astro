@@ -14,7 +14,7 @@ const field = 'panel min-w-0 px-4 py-2.5 text-sm text-heading-light dark:text-he
     <section>
       <h1 class="feature">Writing.</h1>
       <form id="filters" role="search" method="get" class="flex flex-wrap gap-2">
-        <input id="blog-search" name="q" type="search" aria-label="搜索文章" placeholder="搜索标题、摘要、分类或系列" class:list={[field, 'flex-auto w-full md:w-auto scroll-mt-24']} />
+        <input id="blog-search" name="q" type="search" aria-label="搜索文章" placeholder="搜索标题、正文、分类或系列" class:list={[field, 'flex-auto w-full md:w-auto scroll-mt-24']} />
         <div class="categories">
           {['', ...categories].map((key) => <label><input class="sr-only" type="radio" name="category" value={key} checked={!key} /><span>{key ? categoryNames[key] ?? key : 'All'}</span></label>)}
         </div>
@@ -27,6 +27,7 @@ const field = 'panel min-w-0 px-4 py-2.5 text-sm text-heading-light dark:text-he
         <button type="reset" class="px-2 text-sm cursor-pointer hover:underline">重置</button>
       </form>
       <span id="post-count" class="sr-only" aria-live="polite"></span>
+      <p id="search-status" class="mt-4 text-sm" role="status" hidden></p>
       <p id="search-empty" class="mt-8" hidden={posts.length > 0}>没有匹配的文章。</p>
       {years.map((year) => (
         <section class="mt-8" data-year>
@@ -48,6 +49,8 @@ const field = 'panel min-w-0 px-4 py-2.5 text-sm text-heading-light dark:text-he
   </div>
 </BaseLayout>
 <script>
+  import { searchPosts } from '../scripts/search';
+
   const form = document.querySelector<HTMLFormElement>('#filters')!;
   const fields = form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select');
   const params = new URLSearchParams(location.search);
@@ -60,12 +63,40 @@ const field = 'panel min-w-0 px-4 py-2.5 text-sm text-heading-light dark:text-he
     if (field instanceof HTMLSelectElement && field.selectedIndex < 0) field.selectedIndex = 0;
   }
 
+  const status = document.getElementById('search-status')!;
+  let timer: number;
+  let version = 0;
+
   function filter() {
+    const current = ++version;
+    clearTimeout(timer);
     const query = new URLSearchParams();
     for (const field of fields) {
       if (field instanceof HTMLInputElement && field.type === 'radio' && !field.checked) continue;
       if (field.value.trim()) query.set(field.name, field.value.trim());
     }
+    const url = new URL(location.href);
+    url.search = query.toString();
+    if (url.href !== location.href) history.replaceState(null, '', url);
+
+    const phrase = query.get('q');
+    status.hidden = !phrase;
+    if (!phrase) {
+      render(query, new Set());
+      return;
+    }
+    status.textContent = '正在搜索…';
+    document.getElementById('search-empty')!.hidden = true;
+    timer = window.setTimeout(async () => {
+      const hits = await searchPosts(phrase);
+      if (current !== version) return;
+      status.hidden = hits !== null;
+      if (!hits) status.textContent = '全文索引暂不可用，当前搜索标题、摘要、分类和系列。';
+      render(query, new Set(hits?.map(hit => hit.url)));
+    }, 150);
+  }
+
+  function render(query: URLSearchParams, matches: Set<string>) {
     const words = (query.get('q') ?? '').toLowerCase().split(/\s+/);
     let count = 0;
     document.querySelectorAll<HTMLElement>('[data-post]').forEach((post) => {
@@ -73,7 +104,7 @@ const field = 'panel min-w-0 px-4 py-2.5 text-sm text-heading-light dark:text-he
       const text = [post.textContent, category, category === 'cpp' ? 'C++' : '', series, description].join(' ').toLowerCase();
       post.hidden = (query.has('category') && query.get('category') !== category)
         || (query.has('series') && query.get('series') !== series)
-        || !words.every((word) => text.includes(word));
+        || (!matches.has(post.querySelector('a')!.pathname) && !words.every(word => text.includes(word)));
       if (!post.hidden) count++;
     });
     document.querySelectorAll<HTMLElement>('[data-year]').forEach((group) => {
@@ -81,9 +112,6 @@ const field = 'panel min-w-0 px-4 py-2.5 text-sm text-heading-light dark:text-he
     });
     document.getElementById('post-count')!.textContent = `${count} 篇文章`;
     document.getElementById('search-empty')!.hidden = count > 0;
-    const url = new URL(location.href);
-    url.search = query.toString();
-    if (url.href !== location.href) history.replaceState(null, '', url);
   }
 
   form.addEventListener('input', filter);

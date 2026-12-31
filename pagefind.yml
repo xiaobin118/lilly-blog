@@ -1,0 +1,7 @@
+# Keep C++ searchable and omit repeated formula markup and reading-time labels.
+include_characters: "+"
+exclude_selectors:
+  - '.katex-html'
+  - '.katex-mathml annotation'
+  - "article header time"
+  - "article header span"

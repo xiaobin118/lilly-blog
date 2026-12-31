@@ -12,7 +12,10 @@ flowchart LR
     C --> G[RSS]
     K[projects.json] --> D & H[About 作品展示]
     D & E & F & H --> I[静态 HTML]
-    I & G --> J[GitHub Pages]
+    I --> L[Pagefind 全文索引]
+    C --> M[Sitemap 与分享封面]
+    I & G & L & M --> N[链接校验与浏览器测试]
+    N --> J[GitHub Pages]
 ```
 
 ## 本地开发
@@ -25,7 +28,21 @@ npm run build
 npm run preview
 ```
 
-本地首页为 http://localhost:4321/lilly-blog/ 。页面使用浏览器原生导航。按 Ctrl 或 Cmd + K 搜索标题、摘要、分类和系列，筛选条件可以通过网址分享。旧归档、笔记、标签和项目网址由 `src/legacy.json` 保留。
+本地首页为 http://localhost:4321/lilly-blog/ 。开发模式下 Blog 支持标题、摘要、分类和系列筛选，筛选网址可以分享。旧归档、笔记、标签和项目网址由 `src/legacy.json` 保留。
+
+## 搜索与收录
+
+`npm run build` 先生成静态页面，再由 Pagefind 索引文章正文。用 `npm run preview` 预览完整搜索。按 Ctrl 或 Cmd + K 打开搜索框，上下键选择，回车打开文章。索引加载失败时仍可在 Blog 搜索文章元数据。
+
+构建时自动生成 `sitemap.xml`、RSS 和每篇文章的 1200 × 630 分享封面。封面复用现有绘画，Linux 构建机需安装中文字体，例如 Ubuntu 的 `fonts-noto-cjk`。文章有实质性更新时可在 frontmatter 中填写 `updated: YYYY-MM-DD`。
+
+要接入 Google Search Console，请添加网址前缀资源 `https://xiaobin118.github.io/lilly-blog/`。选择 HTML 标记验证，将验证标签的 content 值设为 GitHub Actions 仓库变量 `PUBLIC_GOOGLE_SITE_VERIFICATION`。部署后在 Search Console 验证所有权并提交 [Sitemap](https://xiaobin118.github.io/lilly-blog/sitemap.xml)。
+
+## 自动检查与部署
+
+PR 和 main 使用同一套检查。运行 `npm run verify` 完成类型检查、构建和站点校验。首次执行端到端测试前运行 `npx playwright install chromium`，随后运行 `npm run test:e2e`。已安装 Edge 的 Windows 用户也可在 PowerShell 中设置 `$env:PW_CHANNEL='msedge'`。
+
+PR 不部署。main 检查通过后，GitHub Actions 将本次测试的构建产物发布到 Pages，再确认首页、Sitemap 和搜索脚本可访问。
 
 ## 写作
 

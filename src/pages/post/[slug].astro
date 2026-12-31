@@ -23,22 +23,10 @@ const { Content, headings } = await render(post);
 const blog = import.meta.env.BASE_URL + 'blog/';
 const toc = headings.filter((h) => h.depth >= 2);
 const readMinutes = estimateReadTime(post.body ?? '');
+const description = post.data.description?.trim()
+  || [post.data.title, ...toc.filter(h => h.depth === 2 && h.text !== '目录').map(h => h.text)].join(' · ').slice(0, 150);
 ---
-<BaseLayout title={post.data.title} description={post.data.description}>
-  <script
-    is:inline
-    type="application/ld+json"
-    set:html={JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'BlogPosting',
-      headline: post.data.title,
-      description: post.data.description,
-      datePublished: post.data.date.toISOString(),
-      author: { '@type': 'Person', name: 'Lilly' },
-      articleSection: categoryNames[post.category],
-      url: new URL(Astro.url.pathname, Astro.site).href,
-    })}
-  />
+<BaseLayout title={post.data.title} description={description} post={post}>
   <div id="reading-progress" class="fixed top-0 left-0 h-0.5 bg-accent-light dark:bg-accent-dark z-[60] w-0" aria-hidden="true"></div>
   <div class="paper">
     <a href={blog} class="inline-flex items-center gap-1.5 text-sm font-medium text-accent-light dark:text-accent-dark hover:text-heading-light dark:hover:text-heading-dark transition-colors mb-6 group">
@@ -63,11 +51,12 @@ const readMinutes = estimateReadTime(post.body ?? '');
         </aside>
       )}
       <div class="min-w-0 lg:col-start-1 lg:row-start-1">
-        <article class="min-w-0">
+        <article class="min-w-0" data-pagefind-body>
           <header class="mb-8 pb-6 border-b border-border-light dark:border-border-dark">
-            <h1 class="text-3xl md:text-4xl font-bold text-heading-light dark:text-heading-dark">{post.data.title}</h1>
+            <h1 data-pagefind-meta="title" class="text-3xl md:text-4xl font-bold text-heading-light dark:text-heading-dark">{post.data.title}</h1>
             <div class="flex items-center gap-4 mt-4 flex-wrap">
               <time datetime={post.data.date.toISOString()} class="text-sm text-text-light dark:text-text-dark">{post.data.date.toLocaleDateString('zh-CN')}</time>
+              {post.data.updated && <time datetime={post.data.updated.toISOString()} class="text-sm">更新于 {post.data.updated.toISOString().slice(0, 10)}</time>}
               <span class="text-sm text-text-light dark:text-text-dark">· {readMinutes} min read</span>
               <div class="flex flex-wrap gap-2">
                 <a href={blog + '?category=' + encodeURIComponent(post.category)} class="tag">{categoryNames[post.category]}</a>

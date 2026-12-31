@@ -1,22 +1,141 @@
-<dialog id="cmd-palette" class="fixed mx-auto mt-[18vh] w-[min(560px,92vw)] rounded-2xl bg-card-light dark:bg-card-dark text-heading-light dark:text-heading-dark shadow-xl backdrop:bg-black/40">
-  <form action={`${import.meta.env.BASE_URL}blog/`} method="get" role="search" class="flex items-center gap-3 p-4">
-    <input id="cmd-input" name="q" autofocus type="search" placeholder="搜索文章、分类或系列" aria-label="搜索文章" class="flex-1 min-w-0 px-2 py-1" />
-    <button type="submit" class="cursor-pointer font-medium text-accent-light dark:text-accent-dark">搜索</button>
-    <button type="button" aria-label="关闭" class="cursor-pointer px-2 text-xl">×</button>
+<dialog id="cmd-palette" aria-label="站内搜索">
+  <form action={import.meta.env.BASE_URL + 'blog/'} method="get" role="search">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/>
+    </svg>
+    <input id="cmd-input" name="q" type="search" autofocus autocomplete="off" role="combobox" aria-autocomplete="list"
+      aria-controls="cmd-results" aria-expanded="false" placeholder="搜索文章标题和正文" aria-label="搜索文章" />
+    <button type="submit">全部结果</button>
+    <button type="button" aria-label="关闭搜索">×</button>
   </form>
+  <div id="cmd-results" role="listbox" aria-label="匹配的文章"></div>
+  <footer>
+    <span id="cmd-status" role="status"></span>
+    <span class="hint" aria-hidden="true">↑ ↓ 选择　↵ 打开　Esc 关闭</span>
+  </footer>
 </dialog>
 <script>
+  import { searchPosts } from '../scripts/search';
+
   const dialog = document.querySelector<HTMLDialogElement>('#cmd-palette')!;
-  document.getElementById('cmd-trigger')?.addEventListener('click', (event) => {
-    event.preventDefault();
+  const input = dialog.querySelector<HTMLInputElement>('#cmd-input')!;
+  const list = dialog.querySelector<HTMLElement>('#cmd-results')!;
+  const status = dialog.querySelector<HTMLElement>('#cmd-status')!;
+  let selected = -1;
+  let timer: number;
+  let version = 0;
+
+  function select(index: number) {
+    list.children[selected]?.setAttribute('aria-selected', 'false');
+    selected = index;
+    const item = list.children[index];
+    item.setAttribute('aria-selected', 'true');
+    input.setAttribute('aria-activedescendant', item.id);
+    item.scrollIntoView({ block: 'nearest' });
+  }
+
+  function update() {
+    const current = ++version;
+    clearTimeout(timer);
+    list.replaceChildren();
+    selected = -1;
+    input.removeAttribute('aria-activedescendant');
+    input.setAttribute('aria-expanded', 'false');
+    const query = input.value.trim();
+    status.textContent = query ? '正在搜索…' : '试试「梯度消失」或「RabbitMQ」';
+    if (!query) return;
+
+    timer = window.setTimeout(async () => {
+      const hits = await searchPosts(query, 6);
+      if (current !== version) return;
+      if (!hits) {
+        status.textContent = '全文索引暂不可用，按回车搜索标题与摘要。';
+        return;
+      }
+      status.textContent = hits.length ? '推荐结果' : '未找到匹配的正文，试试其他关键词。';
+      hits.forEach(({ url, meta, excerpt }, i) => {
+        const link = document.createElement('a');
+        link.href = url;
+        link.id = 'cmd-hit-' + i;
+        link.tabIndex = -1;
+        link.setAttribute('role', 'option');
+        link.setAttribute('aria-selected', 'false');
+        const title = document.createElement('strong');
+        title.textContent = meta.title;
+        const snippet = document.createElement('span');
+        // Pagefind escapes excerpt text before inserting its highlight markers.
+        snippet.innerHTML = excerpt;
+        link.append(title, snippet);
+        list.append(link);
+      });
+      if (hits.length) {
+        input.setAttribute('aria-expanded', 'true');
+        select(0);
+      }
+    }, 150);
+  }
+
+  function openSearch() {
     dialog.showModal();
+    input.select();
+    update();
+  }
+
+  input.addEventListener('input', update);
+  input.addEventListener('keydown', event => {
+    if (event.isComposing) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      dialog.close();
+      return;
+    }
+    const length = list.children.length;
+    if (!length) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      select((selected + (event.key === 'ArrowDown' ? 1 : -1) + length) % length);
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      (list.children[selected] as HTMLAnchorElement).click();
+    }
   });
-  dialog.querySelector('button[type=button]')?.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
-  document.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      dialog.open ? dialog.close() : dialog.showModal();
+  document.getElementById('cmd-trigger')?.addEventListener('click', event => {
+    event.preventDefault();
+    openSearch();
+  });
+  dialog.querySelector('button[type=button]')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => { clearTimeout(timer); version++; });
+  document.addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      dialog.open ? dialog.close() : openSearch();
     }
   });
 </script>
+<style>
+  dialog {
+    margin: min(12svh, 6rem) auto auto;
+    width: min(640px, 94vw);
+    max-height: 82dvh;
+    color: var(--ink);
+    background: var(--paper);
+    border-radius: 1rem;
+    box-shadow: 0 2rem 5rem #08161040;
+  }
+  dialog::backdrop {background:#06150e77;backdrop-filter:blur(5px)}
+  form, footer {display:flex;align-items:center;gap:.65rem;padding:.75rem 1rem}
+  form {border-bottom:1px solid var(--rule)}
+  input {flex:1;min-width:0;padding:.45rem;font-size:1rem;border-radius:.4rem}
+  input:focus-visible {outline:1px solid var(--rule);outline-offset:1px}
+  button {cursor:pointer;font-size:.87rem}
+  button:hover {text-decoration:underline}
+  button[type=button] {font-size:1.6rem;width:1.8rem}
+  #cmd-results {max-height:52dvh;overflow:auto;overscroll-behavior:contain}
+  #cmd-results :global(a) {display:block;padding:.8rem 1.3rem;overflow-wrap:anywhere}
+  #cmd-results :global(a:is(:hover,[aria-selected=true])) {background:color-mix(in srgb,var(--ink) 9%,transparent)}
+  #cmd-results :global(span) {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:.9rem;line-height:1.6;margin-top:.25rem}
+  #cmd-results :global(mark) {background:#eab45070;color:inherit}
+  footer {justify-content:space-between;font-size:.8rem}
+  @media (max-width:540px) {.hint, svg {display:none}}
+</style>
