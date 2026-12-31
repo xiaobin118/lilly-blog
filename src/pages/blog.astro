@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts, categoryNames } from '../lib/content';
+import { postUrl } from '../lib/urls';
+
+const posts = await getPosts();
+const years = [...new Set(posts.map(({ data }) => data.date.getUTCFullYear()))];
+const categories = [...new Set(posts.map((post) => post.category))].sort();
+const series = [...new Set(posts.flatMap(({ data }) => data.series ? [data.series] : []))].sort();
+const field = 'panel min-w-0 px-4 py-2.5 text-sm text-heading-light dark:text-heading-dark';
+---
+<BaseLayout title="Blog | Lilly's Blog">
+  <div class="page max-w-4xl">
+    <section class="card p-5 sm:p-8">
+      <div class="flex items-baseline justify-between mb-6">
+        <h1 class="text-3xl font-bold text-heading-light dark:text-heading-dark">Blog</h1>
+        <span id="post-count" class="text-sm" aria-live="polite">{posts.length} 篇文章</span>
+      </div>
+      <form id="filters" role="search" method="get" class="flex flex-wrap gap-2">
+        <input id="blog-search" name="q" type="search" aria-label="搜索文章" placeholder="搜索标题、摘要、分类或系列" class:list={[field, 'flex-auto w-full md:w-auto scroll-mt-24']} />
+        <select id="category" name="category" aria-label="分类" class:list={[field, 'flex-auto md:flex-none']}>
+          <option value="">全部分类</option>
+          {categories.map((key) => <option value={key}>{categoryNames[key] ?? key}</option>)}
+        </select>
+        {series.length > 0 && (
+          <select id="series" name="series" aria-label="系列" class:list={[field, 'flex-auto md:flex-none']}>
+            <option value="">全部系列</option>
+            {series.map((name) => <option value={name}>{name}</option>)}
+          </select>
+        )}
+        <button type="reset" class="px-2 text-sm cursor-pointer hover:underline">重置</button>
+      </form>
+      <p id="search-empty" class="mt-8" hidden={posts.length > 0}>没有匹配的文章。</p>
+      {years.map((year) => (
+        <section class="mt-8" data-year>
+          <h2 class="section-title mb-2">{year}</h2>
+          <ul class="divide-y divide-border-light dark:divide-border-dark">
+            {posts.filter(({ data }) => data.date.getUTCFullYear() === year).map(({ slug, category, data }) => (
+              <li data-post data-category={category} data-series={data.series} data-description={data.description}>
+                <a class="flex items-baseline gap-3 sm:gap-5 py-3.5 group" href={postUrl(slug)}>
+                  <time class="text-sm tabular-nums shrink-0" datetime={data.date.toISOString()}>{data.date.toISOString().slice(5, 10)}</time>
+                  <span class="flex-1 font-medium text-heading-light dark:text-heading-dark group-hover:text-accent-light dark:group-hover:text-accent-dark">{data.title}</span>
+                  <span class="hidden sm:inline text-xs shrink-0">{categoryNames[category] ?? category}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </section>
+  </div>
+</BaseLayout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#filters')!;
+  const fields = form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select');
+  const params = new URLSearchParams(location.search);
+  for (const field of fields) {
+    field.value = params.get(field.name) ?? '';
+    if (field instanceof HTMLSelectElement && field.selectedIndex < 0) field.selectedIndex = 0;
+  }
+
+  function filter() {
+    const query = new URLSearchParams();
+    for (const field of fields) {
+      if (field.value.trim()) query.set(field.name, field.value.trim());
+    }
+    const words = (query.get('q') ?? '').toLowerCase().split(/\s+/);
+    let count = 0;
+    document.querySelectorAll<HTMLElement>('[data-post]').forEach((post) => {
+      const { category, series, description } = post.dataset;
+      const text = [post.textContent, category, series, description].join(' ').toLowerCase();
+      post.hidden = (query.has('category') && query.get('category') !== category)
+        || (query.has('series') && query.get('series') !== series)
+        || !words.every((word) => text.includes(word));
+      if (!post.hidden) count++;
+    });
+    document.querySelectorAll<HTMLElement>('[data-year]').forEach((group) => {
+      group.hidden = !group.querySelector('[data-post]:not([hidden])');
+    });
+    document.getElementById('post-count')!.textContent = `${count} 篇文章`;
+    document.getElementById('search-empty')!.hidden = count > 0;
+    const url = new URL(location.href);
+    url.search = query.toString();
+    if (url.href !== location.href) history.replaceState(null, '', url);
+  }
+
+  form.addEventListener('input', filter);
+  form.addEventListener('reset', () => requestAnimationFrame(filter));
+  form.addEventListener('submit', (event) => { event.preventDefault(); filter(); });
+  filter();
+</script>

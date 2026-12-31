@@ -1,51 +1,12 @@
 ---
 const base = import.meta.env.BASE_URL;
-
-// Match the full-stack blog's per-page background pools.
-const homeImages = [
-  `${base}image/home/153-莫奈- Bend in the Epte River near Giverny.webp`,
-];
-const achieveImages = [
-  `${base}image/achieve/1.webp`,
-];
-
-const aboutImages = [
-  `${base}image/about/Qualia.jpg`,
-];
-
-const notesImages = [
-    `${base}image/notes/普维尔悬崖漫步.webp`,
-];
-
-const tagsImages = [
-    `${base}image/tags/希露菲.webp`,
-]
-
-const projectsImages = [
-  `${base}image/projects/3-莫奈-日出印象.webp`,
-]
-
-// Astro generates trailing-slash URLs (/lilly-blog/archive/), so strip the
-// base and surrounding slashes before matching the page.
-const page = Astro.url.pathname.startsWith(base)
-  ? Astro.url.pathname.slice(base.length)
-  : Astro.url.pathname;
-const clean = page.replace(/^\/+|\/+$/g, '');
-let pool: string[];
-if (clean === 'about') {
-  pool = aboutImages;
-} else if (clean === 'archive') {
-  pool = achieveImages;
-  } else if (clean === 'notes') {
-    pool = notesImages;
-  } else if (clean === 'tags') {
-    pool = tagsImages;
-  } else if (clean === 'projects' || clean.startsWith('projects/')) {
-    pool = projectsImages;
-  } else {
-  pool = homeImages;
-}
-const bg = pool[Math.floor(Math.random() * pool.length)];
+const route = Astro.url.pathname.slice(base.length).replace(/^\/+|\/+$/g, '');
+const backgrounds: Record<string, string> = {
+  blog: 'achieve/1.webp',
+  about: 'about/Qualia.jpg',
+};
+const image = backgrounds[route] ?? 'home/153-莫奈- Bend in the Epte River near Giverny.webp';
+const bg = base + 'image/' + image;
 ---
 <div class="background pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
   <div class="absolute inset-0 bg-bg-light dark:bg-bg-dark" />

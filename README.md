@@ -1,47 +1,53 @@
 # Lilly Blog
 
-基于 **Astro 5 + Tailwind CSS 4** 的纯静态个人博客,复用全栈版博客(`self-blog`)的设计与莫奈背景,免费托管在 GitHub Pages。
+Astro 5、TypeScript 和 Tailwind CSS 4 构建的静态博客，部署于 [GitHub Pages](https://xiaobin118.github.io/lilly-blog/)。
 
-## 页面
-
-- `/` 首页:文章列表 + 随机莫奈背景
-- `/archive` 归档:年份时间线
-- `/post/[slug]` 文章详情
-- `/about` 关于
+```mermaid
+flowchart LR
+    A[分类目录中的 Markdown] --> B[posts 集合]
+    B --> C[按日期排序并检查网址]
+    C --> D[Home 最近五篇]
+    C --> E[Blog 年份归档与筛选]
+    C --> F[文章详情]
+    C --> G[RSS]
+    D & E & F & H[About] --> I[静态 HTML]
+    I & G --> J[GitHub Pages]
+```
 
 ## 本地开发
 
-```bash
-npm install
-npm run dev      # 开发(默认 http://localhost:4321/lilly-blog/)
-npm run build    # 构建到 dist/
-npm run preview  # 预览构建产物
+```sh
+npm ci
+npm run dev
+npm run check
+npm run build
+npm run preview
 ```
 
-## 发布 / 更新文章
+本地首页为 http://localhost:4321/lilly-blog/ 。页面使用浏览器原生导航。按 Ctrl 或 Cmd + K 搜索标题、摘要、分类和系列，筛选条件可以通过网址分享。旧归档、笔记、标签和项目网址由 `src/legacy.json` 保留。
 
-文章为 Markdown,存放在 `src/content/blog/*.md`(文件名即 URL slug)。
+## 写作
 
-**新增文章:**
+在 `src/content/posts/<category>/<slug>.md` 写一篇文章。文件名决定网址，移动分类不改变网址。只需填写标题和日期。
 
-```powershell
-.\UPDATE.ps1 .\path\to\article.md -Tags cpp,learning
+```md
+---
+title: 反向传播算法详解
+date: 2026-12-31
+---
+
+正文……
 ```
 
-- 文件名需为英文/数字/连字符(用作 URL)
-- 无 frontmatter 时自动补 `title/date/tags`
-- 自动构建验证 → 提交 → 推送部署
+可选字段、图片和公式见 [写作规则](rule.md)。
 
-**更新已有文章**(直接编辑 `src/content/blog/*.md` 后):
+## 发布
 
 ```powershell
+# 导入文件并构建，不提交
+.\UPDATE.ps1 .\example.md -Category cpp -CheckOnly
+# 构建并发布 posts 目录内的改动到当前分支
 .\UPDATE.ps1
 ```
 
-自动检测改动 → 构建验证 → 提交 → 推送。
-
-## 部署
-
-push 到 `main` 后,GitHub Actions 自动构建并发布到 GitHub Pages:
-
-`https://xiaobin118.github.io/lilly-blog/`
+只有推送至上游 main 才会更新正式站点。贡献者请从自己的分支创建 PR。

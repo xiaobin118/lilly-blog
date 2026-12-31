@@ -13,7 +13,6 @@
     "@tailwindcss/typography": "^0.5.16",
     "astro": "^5.0.0",
     "katex": "^0.18.4",
-    "minisearch": "^7.2.0",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0"
   },

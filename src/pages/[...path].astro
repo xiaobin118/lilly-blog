@@ -1,0 +1,22 @@
+---
+import redirects from '../legacy.json';
+
+// GitHub Pages has no server redirects. Keep only the URLs published before migration.
+export function getStaticPaths() {
+  return Object.entries(redirects).map(([path, target]) => ({
+    params: { path }, props: { target },
+  }));
+}
+
+const url = import.meta.env.BASE_URL + Astro.props.target;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content={`0;url=${url}`} />
+    <link rel="canonical" href={new URL(url, Astro.site)} />
+    <title>页面已迁移</title>
+  </head>
+  <body><a href={url}>访问新页面</a></body>
+</html>
