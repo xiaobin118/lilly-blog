@@ -93,11 +93,11 @@ body {
 .categories label {cursor:pointer}
 .nav-link,.categories label span {position:relative}
 .nav-link[aria-current] {font-weight:500}
-.nav-link::after,.categories label span::after {
+.nav-link>span,.categories label span::after {
   content:"";position:absolute;inset:auto 0 -.38rem;height:1px;
   background:currentColor;transform:scaleX(0);transform-origin:left;
 }
-.nav-link:is([aria-current],:hover,:focus-visible)::after,
+.nav-link:is([aria-current],:hover,:focus-visible)>span,
 .categories input:checked+span::after,.categories label:hover span::after {
   transform:scaleX(1)
 }
@@ -221,7 +221,17 @@ body {
 [data-page=post] .prose {line-height:1.9;overflow-wrap:anywhere}
 [data-page=post] article h1 {line-height:1.3;text-wrap:balance}
 @media (prefers-reduced-motion:no-preference) {
-  .nav-link::after,.categories label span::after {
+  /* Crossfade the whole painting and its glass panels together. */
+  ::view-transition-group(root) {
+    animation-duration:380ms;
+    animation-timing-function:ease-in-out;
+  }
+  .nav-link[aria-current]>span {view-transition-name:current-section}
+  ::view-transition-group(current-section) {
+    animation-duration:340ms;
+    animation-timing-function:var(--ease-out);
+  }
+  .nav-link>span,.categories label span::after {
     transition:transform 200ms var(--ease-out);
   }
   .entry span,.writing li a span:last-child,.interests small,

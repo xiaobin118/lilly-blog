@@ -66,7 +66,7 @@ test('motion follows system preferences and does not shift navigation', async ({
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const before = await nav.boundingBox();
   await nav.hover();
-  await expect.poll(() => nav.evaluate(el => getComputedStyle(el, '::after').transform))
+  await expect.poll(() => nav.locator('span').evaluate(el => getComputedStyle(el).transform))
     .toBe('matrix(1, 0, 0, 1, 0, 0)');
   expect(await nav.boundingBox()).toEqual(before);
   await page.keyboard.press('Control+k');
@@ -77,6 +77,30 @@ test('motion follows system preferences and does not shift navigation', async ({
   await expect(page.locator('#next-art')).toBeEnabled();
   await expect(page.locator('.artwork img')).toHaveCount(1);
   await expect(page.locator('#next-art small')).toHaveText('02 / 03');
+});
+
+test('cross-page fades respect motion preferences on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    window.addEventListener('pagereveal', event => {
+      const transition = (event as PageRevealEvent).viewTransition;
+      if (!transition) {
+        document.documentElement.dataset.transition = 'off';
+        return;
+      }
+      transition.ready.then(() => transition.finished).then(() => {
+        document.documentElement.dataset.transition = 'finished';
+      });
+    });
+  });
+  await page.goto('./');
+  await page.locator('.nav-link[href$="/blog/"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-transition', 'off');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  for (const route of ['projects', 'about']) {
+    await page.locator(`.nav-link[href$="/${route}/"]`).click();
+    await expect(page.locator('html')).toHaveAttribute('data-transition', 'finished');
+  }
 });
 
 test('Projects navigation, preview and legacy About links', async ({ page }) => {

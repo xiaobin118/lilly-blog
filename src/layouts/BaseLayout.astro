@@ -48,6 +48,11 @@ const article = post && {
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+      }
+    </style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{post ? title + ' | Lilly' : title}</title>
     {page === 'home' && verification && <meta name="google-site-verification" content={verification} />}
